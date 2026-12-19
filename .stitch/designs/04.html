@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>SOIL Wall</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#f9faf8",
+            "outline": "#707972",
+            "inverse-surface": "#2e3130",
+            "on-secondary-fixed-variant": "#404943",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#191c1b",
+            "surface-tint": "#296a49",
+            "surface-container-lowest": "#ffffff",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#93d5ad",
+            "tertiary": "#77383d",
+            "secondary-fixed": "#dce5dd",
+            "secondary": "#58605b",
+            "on-secondary-container": "#5c655f",
+            "inverse-primary": "#93d5ad",
+            "surface-container": "#edeeec",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#151d19",
+            "on-tertiary-container": "#ffd7d8",
+            "primary": "#115637",
+            "primary-fixed": "#aef1c8",
+            "surface-container-highest": "#e1e3e1",
+            "primary-container": "#2f6f4e",
+            "on-secondary": "#ffffff",
+            "surface-container-high": "#e7e8e6",
+            "surface-dim": "#d9dad8",
+            "tertiary-fixed-dim": "#ffb2b6",
+            "on-primary-fixed-variant": "#095133",
+            "on-primary-fixed": "#002111",
+            "on-surface-variant": "#404942",
+            "outline-variant": "#bfc9c0",
+            "background": "#f9faf8",
+            "on-tertiary-fixed": "#3a0810",
+            "tertiary-fixed": "#ffdada",
+            "tertiary-container": "#944f54",
+            "secondary-fixed-dim": "#c0c9c1",
+            "surface": "#f9faf8",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#f3f4f2",
+            "error-container": "#ffdad6",
+            "on-primary": "#ffffff",
+            "secondary-container": "#d9e2da",
+            "inverse-on-surface": "#f0f1ef",
+            "surface-variant": "#e1e3e1",
+            "on-primary-container": "#acefc6",
+            "on-background": "#191c1b",
+            "on-tertiary-fixed-variant": "#723339"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "title-md": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "label-lg": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "label-md": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "headline-lg": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "headline-md": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "label-sm": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "headline-lg-mobile": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "body-sm": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "title-lg": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "body-md": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "headline-sm": ["Noto Sans", "Noto Sans TC", "sans-serif"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg": ["36px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="mx-auto w-full max-w-[390px] h-[100dvh] flex flex-col justify-between px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-hidden">
+<!-- 1. Compact Top Header -->
+<header class="flex items-center justify-between h-11 shrink-0">
+<div class="flex items-center gap-2">
+<svg aria-hidden="true" class="w-5 h-5 text-primary-container shrink-0" fill="none" viewbox="0 0 24 24">
+<path d="M12 20V11" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<path d="M12 13C12 8.5 8 5.5 4 6C4 10.5 7.5 13 12 13Z" fill="currentColor"></path>
+<path d="M12 11C12 6.5 16 3.5 20 4C20 8.5 16.5 11 12 11Z" fill="currentColor" fill-opacity="0.85"></path>
+</svg>
+<span class="font-title-lg text-title-lg font-semibold text-on-surface tracking-tight">SOIL Wall</span>
+</div>
+<button aria-label="關閉" class="w-9 h-9 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</header>
+<!-- Main Composer Content -->
+<main class="flex-1 flex flex-col gap-3.5 min-h-0 py-2">
+<!-- 2. Question Context -->
+<section class="shrink-0">
+<h1 class="font-headline-sm text-headline-sm text-on-surface">冰塊放在哪裡融得最快？</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">寫下你的預測和理由。</p>
+</section>
+<!-- 3. Group Field -->
+<section class="shrink-0">
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="group-input">組別（選填）</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 transition-all" id="group-input" type="text" value="第三組"/>
+</section>
+<!-- 4. Spacious Composition Box -->
+<section class="flex-1 min-h-0 flex flex-col rounded-lg bg-surface-container-lowest border border-outline-variant focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/15 transition-all p-3.5 shadow-[0_2px_8px_rgba(28,32,30,0.04)]">
+<textarea aria-label="想法內容" class="w-full flex-1 min-h-0 resize-none border-0 p-0 bg-transparent font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none">我猜金屬盤，因為它傳熱快。</textarea>
+<!-- Removable Thumbnail -->
+<div class="pt-2.5 shrink-0" id="attachment-wrapper">
+<div class="relative inline-block">
+<img class="w-20 h-16 object-cover rounded-lg border border-outline-variant" src="https://lh3.googleusercontent.com/aida/ALJJyrCpopGHOSgagxZHsOQ-Y2LfogjBn9HDZJKsur7Rj6J96aMxCNGR8UYgnDs18KI7bUkEKmgVSds1NVGwxPwcjHzBxwuElGgHu7a3JIUnqIDp-9JJq0VLfT--SGpCwQCsEGfWu6EBhBvQJZyD32IF-mMOapFsB0Nw0qbSyZAmr7wMcfWZxnL6db_a56-C-KJyr7A7cxRU_S-70jbbm_avXwBLyOpMm-SSqEZTyX_KHPQ"/>
+<button aria-label="移除圖片" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-on-surface text-on-primary flex items-center justify-center shadow-sm hover:bg-on-surface-variant active:scale-95 transition-all" id="remove-attachment-btn" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 5. Attachment Actions Row -->
+<section class="shrink-0 grid grid-cols-3 gap-2">
+<button class="h-10 flex items-center justify-center gap-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">photo_camera</span>
+<span>拍照</span>
+</button>
+<button class="h-10 flex items-center justify-center gap-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">image</span>
+<span>圖片</span>
+</button>
+<button class="h-10 flex items-center justify-center gap-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">draw</span>
+<span>手寫</span>
+</button>
+</section>
+</main>
+<!-- 6. Primary CTA -->
+<footer class="pt-2 shrink-0">
+<button class="w-full h-12 rounded-lg bg-primary-container text-on-primary font-title-md text-title-md shadow-[0_6px_16px_rgba(47,111,78,0.18)] hover:bg-primary active:scale-[0.98] transition-all" type="button">
+        發布貼文
+      </button>
+</footer>
+</div>
+<script>
+    const removeBtn = document.getElementById('remove-attachment-btn');
+    const attachmentWrapper = document.getElementById('attachment-wrapper');
+    if (removeBtn && attachmentWrapper) {
+      removeBtn.addEventListener('click', () => {
+        attachmentWrapper.classList.add('hidden');
+      });
+    }
+  </script>
+</body></html>

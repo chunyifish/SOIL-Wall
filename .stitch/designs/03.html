@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>建立看板 - SOIL Wall</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#e7e8e6",
+            "on-background": "#191c1b",
+            "on-surface-variant": "#404942",
+            "on-secondary-container": "#5c655f",
+            "surface-variant": "#e1e3e1",
+            "primary": "#115637",
+            "on-secondary-fixed": "#151d19",
+            "secondary-fixed-dim": "#c0c9c1",
+            "outline-variant": "#bfc9c0",
+            "primary-container": "#2f6f4e",
+            "inverse-on-surface": "#f0f1ef",
+            "surface-container": "#edeeec",
+            "primary-fixed-dim": "#93d5ad",
+            "on-tertiary": "#ffffff",
+            "surface-dim": "#d9dad8",
+            "surface-tint": "#296a49",
+            "secondary": "#58605b",
+            "on-tertiary-fixed": "#3a0810",
+            "on-secondary-fixed-variant": "#404943",
+            "error-container": "#ffdad6",
+            "surface": "#f9faf8",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f2",
+            "tertiary-container": "#944f54",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#e1e3e1",
+            "inverse-surface": "#2e3130",
+            "tertiary-fixed": "#ffdada",
+            "on-primary-fixed-variant": "#095133",
+            "secondary-fixed": "#dce5dd",
+            "outline": "#707972",
+            "on-primary": "#ffffff",
+            "tertiary": "#77383d",
+            "on-primary-container": "#acefc6",
+            "surface-bright": "#f9faf8",
+            "on-tertiary-fixed-variant": "#723339",
+            "on-primary-fixed": "#002111",
+            "tertiary-fixed-dim": "#ffb2b6",
+            "inverse-primary": "#93d5ad",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed": "#aef1c8",
+            "background": "#f9faf8",
+            "on-surface": "#191c1b",
+            "on-secondary": "#ffffff",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#ffd7d8",
+            "secondary-container": "#d9e2da"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1.5rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Noto Sans", "Noto Sans TC"],
+            "headline-md": ["Noto Sans", "Noto Sans TC"],
+            "body-sm": ["Noto Sans", "Noto Sans TC"],
+            "title-lg": ["Noto Sans", "Noto Sans TC"],
+            "title-md": ["Noto Sans", "Noto Sans TC"],
+            "label-lg": ["Noto Sans", "Noto Sans TC"],
+            "headline-sm": ["Noto Sans", "Noto Sans TC"],
+            "label-md": ["Noto Sans", "Noto Sans TC"],
+            "label-sm": ["Noto Sans", "Noto Sans TC"],
+            "headline-lg": ["Noto Sans", "Noto Sans TC"],
+            "body-md": ["Noto Sans", "Noto Sans TC"],
+            "headline-lg-mobile": ["Noto Sans", "Noto Sans TC"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg": ["36px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen">
+<header class="sticky top-0 z-20 w-full bg-surface border-b border-outline-variant">
+<div class="flex justify-between items-center w-full px-8 h-14 max-w-7xl mx-auto">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 group" href="#">
+<svg aria-hidden="true" class="w-5 h-5 text-primary-container shrink-0" fill="none" viewbox="0 0 24 24">
+<path d="M12 20V11" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path>
+<path d="M12 12C12 8.2 14.8 5.2 19 5C19.2 9.2 16.2 12 12 12Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"></path>
+<path d="M12 14C12 10.6 9.5 7.9 5.5 7.7C5.3 11.4 8 14 12 14Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"></path>
+</svg>
+<span class="text-title-lg font-title-lg font-semibold text-on-surface">SOIL Wall</span>
+</a>
+<span aria-hidden="true" class="h-4 w-px bg-outline-variant"></span>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 px-2 py-1 rounded-lg hover:bg-surface-container-low active:scale-95" href="#">
+          ← 我的看板
+        </a>
+</div>
+</div>
+</header>
+<main class="px-8 py-12">
+<div class="max-w-2xl mx-auto">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-8">建立看板</h1>
+<form class="space-y-7" onsubmit="return false;">
+<div class="space-y-2">
+<label class="block font-label-lg text-label-lg text-on-surface" for="board-title">看板標題</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-3 font-body-lg text-body-lg text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 transition-all" id="board-title" type="text" value="冰塊放在哪裡融得最快？"/>
+</div>
+<div class="space-y-2">
+<label class="block font-label-lg text-label-lg text-on-surface" for="board-description">說明</label>
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface resize-none focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 transition-all" id="board-description" rows="3">寫下你的預測和理由。</textarea>
+</div>
+<div class="space-y-3">
+<span class="block font-label-lg text-label-lg text-on-surface">版面配置</span>
+<div class="grid grid-cols-3 gap-4" id="layout-options">
+<button aria-pressed="true" class="layout-card relative text-left rounded-xl border-2 border-primary-container bg-primary-container/10 p-4 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container/20" data-layout="masonry" type="button">
+<span class="check-badge absolute top-3 right-3 w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<div class="h-24 mb-3 rounded-lg bg-surface-container-lowest border border-outline-variant/70 p-2.5 grid grid-cols-3 gap-1.5 items-start">
+<div class="space-y-1.5">
+<div class="h-6 rounded bg-surface-container-high"></div>
+<div class="h-8 rounded bg-surface-container"></div>
+</div>
+<div class="space-y-1.5">
+<div class="h-9 rounded bg-surface-container"></div>
+<div class="h-5 rounded bg-surface-container-high"></div>
+</div>
+<div class="space-y-1.5">
+<div class="h-5 rounded bg-surface-container-high"></div>
+<div class="h-9 rounded bg-surface-container"></div>
+</div>
+</div>
+<span class="block font-label-lg text-label-lg text-primary font-semibold">便利貼牆</span>
+</button>
+<button aria-pressed="false" class="layout-card relative text-left rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low p-4 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container/20" data-layout="columns" type="button">
+<span class="check-badge hidden absolute top-3 right-3 w-5 h-5 rounded-full bg-primary-container text-on-primary items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<div class="h-24 mb-3 rounded-lg bg-surface border border-outline-variant/70 p-2.5 grid grid-cols-3 gap-1.5">
+<div class="rounded bg-surface-container-low p-1 space-y-1">
+<div class="h-1.5 w-2/3 rounded bg-surface-container-high"></div>
+<div class="h-4 rounded bg-surface-container-lowest border border-outline-variant/50"></div>
+<div class="h-4 rounded bg-surface-container-lowest border border-outline-variant/50"></div>
+</div>
+<div class="rounded bg-surface-container-low p-1 space-y-1">
+<div class="h-1.5 w-2/3 rounded bg-surface-container-high"></div>
+<div class="h-4 rounded bg-surface-container-lowest border border-outline-variant/50"></div>
+</div>
+<div class="rounded bg-surface-container-low p-1 space-y-1">
+<div class="h-1.5 w-2/3 rounded bg-surface-container-high"></div>
+<div class="h-4 rounded bg-surface-container-lowest border border-outline-variant/50"></div>
+<div class="h-4 rounded bg-surface-container-lowest border border-outline-variant/50"></div>
+</div>
+</div>
+<span class="block font-label-lg text-label-lg text-on-surface">分欄</span>
+</button>
+<button aria-pressed="false" class="layout-card relative text-left rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low p-4 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container/20" data-layout="gallery" type="button">
+<span class="check-badge hidden absolute top-3 right-3 w-5 h-5 rounded-full bg-primary-container text-on-primary items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<div class="h-24 mb-3 rounded-lg bg-surface border border-outline-variant/70 p-2.5 grid grid-cols-3 grid-rows-2 gap-1.5">
+<div class="rounded bg-surface-container-high"></div>
+<div class="rounded bg-surface-container"></div>
+<div class="rounded bg-surface-container-high"></div>
+<div class="rounded bg-surface-container"></div>
+<div class="rounded bg-surface-container-high"></div>
+<div class="rounded bg-surface-container"></div>
+</div>
+<span class="block font-label-lg text-label-lg text-on-surface">作品畫廊</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl divide-y divide-outline-variant">
+<div class="flex items-center justify-between px-5 py-4">
+<label class="font-body-md text-body-md text-on-surface cursor-pointer select-none" for="toggle-guest">允許訪客投稿</label>
+<button aria-checked="true" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary-container transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-container/20" id="toggle-guest" role="switch" type="button">
+<span class="switch-thumb pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest shadow-sm transition duration-200 translate-x-5"></span>
+</button>
+</div>
+<div class="flex items-center justify-between px-5 py-4">
+<label class="font-body-md text-body-md text-on-surface cursor-pointer select-none" for="toggle-hide">先隱藏同學的貼文</label>
+<button aria-checked="false" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-container-high transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-container/20" id="toggle-hide" role="switch" type="button">
+<span class="switch-thumb pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest shadow-sm transition duration-200 translate-x-0"></span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-end gap-3 pt-2">
+<button class="px-5 py-2.5 rounded-lg border border-outline-variant bg-surface text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+            取消
+          </button>
+<button class="px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-150" type="submit">
+            建立看板
+          </button>
+</div>
+</form>
+</div>
+</main>
+<script>
+    const layoutCards = document.querySelectorAll('.layout-card');
+    layoutCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        layoutCards.forEach((item) => {
+          item.setAttribute('aria-pressed', 'false');
+          item.classList.remove('border-2', 'border-primary-container', 'bg-primary-container/10');
+          item.classList.add('border', 'border-outline-variant', 'bg-surface-container-lowest', 'hover:bg-surface-container-low');
+          const badge = item.querySelector('.check-badge');
+          badge.classList.add('hidden');
+          badge.classList.remove('flex');
+          const label = item.querySelector('span:last-child');
+          label.classList.remove('text-primary', 'font-semibold');
+          label.classList.add('text-on-surface');
+        });
+
+        card.setAttribute('aria-pressed', 'true');
+        card.classList.remove('border', 'border-outline-variant', 'bg-surface-container-lowest', 'hover:bg-surface-container-low');
+        card.classList.add('border-2', 'border-primary-container', 'bg-primary-container/10');
+        const activeBadge = card.querySelector('.check-badge');
+        activeBadge.classList.remove('hidden');
+        activeBadge.classList.add('flex');
+        const activeLabel = card.querySelector('span:last-child');
+        activeLabel.classList.remove('text-on-surface');
+        activeLabel.classList.add('text-primary', 'font-semibold');
+      });
+    });
+
+    const switches = document.querySelectorAll('.switch-btn');
+    switches.forEach((sw) => {
+      sw.addEventListener('click', () => {
+        const isChecked = sw.getAttribute('aria-checked') === 'true';
+        const nextState = !isChecked;
+        sw.setAttribute('aria-checked', String(nextState));
+        const thumb = sw.querySelector('.switch-thumb');
+
+        if (nextState) {
+          sw.classList.remove('bg-surface-container-high');
+          sw.classList.add('bg-primary-container');
+          thumb.classList.remove('translate-x-0');
+          thumb.classList.add('translate-x-5');
+        } else {
+          sw.classList.remove('bg-primary-container');
+          sw.classList.add('bg-surface-container-high');
+          thumb.classList.remove('translate-x-5');
+          thumb.classList.add('translate-x-0');
+        }
+      });
+    });
+  </script>
+</body></html>

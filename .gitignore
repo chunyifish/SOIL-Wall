@@ -1,0 +1,11 @@
+/work/*
+!/work/preview.py
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+node_modules/
+__pycache__/
