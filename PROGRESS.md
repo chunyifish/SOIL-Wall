@@ -1,5 +1,17 @@
 # SOIL Wall 進度
 
+## 2026-12-20　投票功能（已部署與雲端實測）
+
+- **後端 [worker.js](worker.js)**（零新資料表、零遷移、沿用 `sync.ts` 增量同步）：
+  - `posts.body` 選填 `poll`（2–6 個單選選項，每項最多 80 字）；與圖片互斥，序列回傳時比照 `likes` 剝除投票者識別碼（僅輸出 `votes` 數量與 `voted` 布林值）。
+  - 新增 `POST /api/vote/:bid/:pid { option }`：依瀏覽器 `X-Visitor` 單選，重複點選取消、點選他項改投；停收（`closed`）時阻擋投票並唯讀展示票數。
+- **前端 [main.tsx](main.tsx)、[wall.css](wall.css)**：
+  - `新增貼文` 工具列擴為 `[照片]` `[拍照]` `[手繪]` `[投票]`；投票建置器支援 2–6 選項，與「自由牆面」「分欄看板」共用。
+  - 貼文卡片與全螢幕投影（`#slide`）皆顯示即時橫向百分比進度條、`✓` 本人選項標示與「共 N 票」。
+- **本機驗證（未連正式站）**：`npm.cmd run build` 通過；`work/test-poll.mjs`、`work/test-columns.mjs`、`work/test-media-cache.mjs` 全數通過（含隱私剝除、單選改投／取消、增量同步、停收阻擋）；Edge 雙視窗 `work/test-poll-ui.py` 通過並已檢視 `work/poll-modal-mobile.png`、`work/poll-card-desktop.png`、`work/poll-card-mobile.png`、`work/poll-slide-desktop.png`。
+- **正式部署與雲端實測**：已部署至 `soil-wall` **`6a0e2ff7-acd2-4a87-9641-5c974553d03f`**（100%），並確認 `soil` 維持 `2bd929ff-4e9a-4d71-ba2a-f136aceec2b9`（100%）未受影響。`work/cloud-poll-smoke.mjs`（**14 次請求**）通過建立、匿名投票、改投、增量同步、停收阻擋（403）與清理（刪文＋移至垃圾桶＋登出）。
+- **尚未進行**：實體手機與投影機課堂驗收。
+
 ## 2026-12-20　新增貼文支援拍照、Ctrl+V 貼圖與手繪圖（已部署）
 
 - 新增 [media.tsx](media.tsx)（`DrawPad`、`CameraPad`，零額外套件、沿用既有 `preparePhoto` 壓縮與 `worker.js` 上傳，後端零修改），並整合至 [main.tsx](main.tsx) 與 [wall.css](wall.css)：

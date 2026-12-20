@@ -2,15 +2,16 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {QRCodeSVG} from 'qrcode.react'
-import {Sprout,BookOpen,Leaf,Cloud,Sun,Mountain,Feather,Heart,ImagePlus,Plus,Maximize,QrCode,Camera,PenTool} from 'lucide-react'
+import {Sprout,BookOpen,Leaf,Cloud,Sun,Mountain,Feather,Heart,ImagePlus,Plus,Maximize,QrCode,Camera,PenTool,BarChart3} from 'lucide-react'
 import './wall.css'
 import {boardSync} from './sync'
 import {preparePhoto} from './photos'
 import {DrawPad,CameraPad} from './media'
 
 type Column={id:string,title:string}
+type PollOption={id:string,text:string,votes:number,voted:boolean}
 type Board={id:string,title:string,info:string,state:string,total:number,layout?:'wall'|'columns',columns?:Column[]}
-type Post={id:string,name:string,text:string,image:boolean,thumbnail?:boolean,mine:boolean,likes:number,liked:boolean,comments:string[],col?:string}
+type Post={id:string,name:string,text:string,image:boolean,thumbnail?:boolean,mine:boolean,likes:number,liked:boolean,comments:string[],col?:string,poll?:{options:PollOption[]}}
 const makeCol=(title=''):Column=>({id:crypto.randomUUID(),title})
 const defaultCols=()=>['欄位 1','欄位 2','欄位 3'].map(makeCol)
 const visitor=localStorage.wallVisitor ||= crypto.randomUUID()
@@ -55,6 +56,7 @@ function App(){
  const [colsDraft,setColsDraft]=useState<Column[]>(defaultCols)
  const [targetCol,setTargetCol]=useState(''),[activeCol,setActiveCol]=useState('')
  const [attach,setAttach]=useState<File|null>(null),[attachUrl,setAttachUrl]=useState('')
+ const [pollOn,setPollOn]=useState(false),[pollOpts,setPollOpts]=useState<string[]>(['',''])
  const [subTool,setSubTool]=useState<''|'draw'|'camera'>('')
  const fileRef=useRef<HTMLInputElement>(null),camRef=useRef<HTMLInputElement>(null)
  const posts=board?.posts||[]
@@ -78,13 +80,13 @@ function App(){
  }
  const current=orderedPosts.findIndex(p=>p.id===slide)
  const open=board?.state==='open'
- function dialog(name=''){setError('');setSubTool('');if(name!=='新增貼文')setAttach(null);setModal(name)}
+ function dialog(name=''){setError('');setSubTool('');if(name!=='新增貼文'){setAttach(null);setPollOn(false);setPollOpts(['',''])}setModal(name)}
  function openCreate(){setSelected(undefined);setLayoutDraft('wall');setColsDraft(defaultCols());dialog('建立看板')}
- function openPost(cid=''){setTargetCol(cid||currentColId);setAttach(null);dialog('新增貼文')}
+ function openPost(cid=''){setTargetCol(cid||currentColId);setAttach(null);setPollOn(false);setPollOpts(['','']);dialog('新增貼文')}
  function pickFile(file?:File|null){
   if(!file)return
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setError('無法讀取圖片，請改用 JPG、PNG 或 WebP。');return}
-  setError('');setAttach(file);setSubTool('')
+  setError('');setAttach(file);setPollOn(false);setSubTool('')
  }
  function onPostPaste(e:React.ClipboardEvent<HTMLFormElement>){
   const items=[...(e.clipboardData?.items||[])]
@@ -188,6 +190,21 @@ function App(){
  },[slide,posts])
  function present(p:Post){show(p.id);document.documentElement.requestFullscreen?.().catch(()=>{})}
  const visible=list.filter(b=>(tab===0?['open','closed']:tab===1?['archived']:['trash']).includes(b.state)&&b.title.includes(query))
+ function renderPoll(p:Post,interactive:boolean){
+  if(!p.poll)return null
+  const total=p.poll.options.reduce((s,o)=>s+o.votes,0)
+  return <div className="poll-box" onClick={e=>e.stopPropagation()}>
+  {p.poll.options.map(o=>{
+   const pct=total?Math.round(o.votes*100/total):0
+   return <button key={o.id} type="button" className={'poll-opt'+(o.voted?' voted':'')} disabled={!interactive||!open} onClick={()=>interact('vote',p,{option:o.id})}>
+   <span className="poll-fill" style={{width:pct+'%'}}/>
+   <span className="poll-txt">{o.voted?'✓ ':''}{o.text}</span>
+   <span className="poll-num">{o.votes} ({pct}%)</span>
+   </button>
+  })}
+  <small className="poll-total">共 {total} 票</small>
+  </div>
+ }
  function renderCard(p:Post,i:number,shelfMode:boolean){
   const canMove=isColumns&&(teacher||(open&&p.mine))&&boardCols.length>1
   const canEdit=open&&p.mine
@@ -206,6 +223,7 @@ function App(){
   <img alt="投稿圖片" loading="lazy" decoding="async" src={thumb(p)} onError={e=>{
    if(e.currentTarget.getAttribute('src')!==image(p))e.currentTarget.src=image(p)
   }}/></button>}</div>
+  {renderPoll(p,true)}
   <footer><button disabled={!open} onClick={()=>interact('like',p)}><Heart fill={p.liked?'currentColor':'none'}/>{p.likes}</button>
   {!shelfMode&&canEdit&&<button onClick={()=>{const v=prompt('修改文字',p.text);if(v!==null)interact('edit',p,v)}}>編輯</button>}
   {!shelfMode&&canRemove&&<button onClick={()=>confirm('刪除此貼文？')&&interact('remove',p)}>刪除</button>}</footer>
@@ -287,9 +305,16 @@ function App(){
      location.hash='teach/'+await api('boards',payload)
     }
     if(modal==='新增貼文'){
-      if(attach)form.set('image',attach)
-      else form.delete('image')
-      await preparePhoto(form)
+      if(pollOn){
+        const valid=pollOpts.map(s=>s.trim()).filter(Boolean)
+        if(valid.length<2)throw Error('請至少填寫 2 個投票選項')
+        form.delete('image')
+        form.set('poll',JSON.stringify(valid))
+      }else{
+        if(attach)form.set('image',attach)
+        else form.delete('image')
+        await preparePhoto(form)
+      }
       await api('post/'+key,form);dialog();await refresh()
     }
    })
@@ -314,10 +339,16 @@ function App(){
   <button type="button" disabled={busy} onClick={()=>fileRef.current?.click()}><ImagePlus/>照片</button>
   <button type="button" disabled={busy} onClick={openCamera}><Camera/>拍照</button>
   <button type="button" disabled={busy} onClick={()=>setSubTool('draw')}><PenTool/>手繪</button>
+  <button type="button" aria-pressed={pollOn} disabled={busy} onClick={()=>{setPollOn(!pollOn);if(!pollOn)setAttach(null)}}><BarChart3/>投票</button>
   <input ref={fileRef} name="image" hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{pickFile(e.target.files?.[0]);e.target.value=''}}/>
   <input ref={camRef} hidden type="file" accept="image/*" capture="environment" onChange={e=>{pickFile(e.target.files?.[0]);e.target.value=''}}/>
  </div>
- {attachUrl?<div className="attach-preview"><img alt="待發布圖片預覽" src={attachUrl}/><button type="button" disabled={busy} onClick={()=>setAttach(null)}>✕ 移除圖片</button></div>:<small className="media-hint">支援 Ctrl+V 直接貼上截圖 · 上傳前自動壓縮</small>}</>:
+ {pollOn?<div className="col-editor">
+  {pollOpts.map((v,i)=><div key={i} className="col-row"><input value={v} maxLength={80} placeholder={'選項 '+(i+1)} onChange={e=>setPollOpts(pollOpts.map((x,k)=>k===i?e.target.value:x))}/>
+  <button type="button" disabled={pollOpts.length<=2} aria-label="移除選項" onClick={()=>setPollOpts(pollOpts.filter((_,k)=>k!==i))}>✕</button></div>)}
+  {pollOpts.length<6&&<button type="button" className="col-add-btn" onClick={()=>setPollOpts([...pollOpts,''])}>＋ 新增選項</button>}
+  <small className="media-hint">單選投票，可隨時改投或取消（上限 6 項）</small>
+ </div>:attachUrl?<div className="attach-preview"><img alt="待發布圖片預覽" src={attachUrl}/><button type="button" disabled={busy} onClick={()=>setAttach(null)}>✕ 移除圖片</button></div>:<small className="media-hint">支援 Ctrl+V 直接貼上截圖 · 上傳前自動壓縮</small>}</>:
  <><label>看板標題<input required name="title" defaultValue={selected?.title} maxLength={100}/></label><label>說明<textarea name="info" defaultValue={selected?.info} maxLength={300}/></label>
  {modal==='建立看板'&&<><div className="layout-pick"><span>版面</span><button type="button" aria-pressed={layoutDraft==='wall'} onClick={()=>setLayoutDraft('wall')}>自由牆面</button><button type="button" aria-pressed={layoutDraft==='columns'} onClick={()=>setLayoutDraft('columns')}>分欄看板</button></div>
  {layoutDraft==='columns'&&<div className="col-editor">
@@ -330,7 +361,7 @@ function App(){
  {subTool==='draw'&&<DrawPad done={pickFile} cancel={()=>setSubTool('')}/>}
  {subTool==='camera'&&<CameraPad done={pickFile} cancel={()=>setSubTool('')}/>}
  {photo&&<PhotoViewer post={photo} close={()=>setPhotoId('')}/>}
- {current>=0&&<div id="slide" onClick={()=>wake(true)}><h2>{board?.title}</h2><div>{orderedPosts[current].text}{orderedPosts[current].image&&<img alt="投影圖片" src={image(orderedPosts[current])}/>}</div>
+ {current>=0&&<div id="slide" onClick={()=>wake(true)}><h2>{board?.title}</h2><div>{orderedPosts[current].text}{orderedPosts[current].image&&<img alt="投影圖片" src={image(orderedPosts[current])}/>}{orderedPosts[current].poll&&<div className="slide-poll">{renderPoll(orderedPosts[current],false)}</div>}</div>
  <p>{isColumns?colTitle(colOf(orderedPosts[current]))+' · ':''}{orderedPosts[current].name}　{current+1} / {orderedPosts.length}</p><footer hidden={!controls}><button onClick={()=>turn(-1)}>←</button><button onClick={()=>turn(1)}>→</button><button onClick={leave}>退出展示</button></footer></div>}
  </>
 }

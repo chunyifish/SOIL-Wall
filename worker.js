@@ -82,6 +82,14 @@ const cleanCols=raw=>{
   }
   return out
 }
+const cleanPoll=raw=>{
+  try{
+    const arr=typeof raw==='string'?JSON.parse(raw):raw
+    if(!Array.isArray(arr))return null
+    const opts=arr.map(t=>cut(typeof t==='string'?t:t?.text,80)).filter(Boolean).slice(0,6)
+    return opts.length>=2?{options:opts.map(text=>({id:id(),text,votes:[]}))}:null
+  }catch{return null}
+}
 const formatBoard=row=>({...row,layout:row.layout==='columns'?'columns':'wall',columns:row.layout==='columns'?parseCols(row.columns):[]})
 
 export class Wall extends DurableObject {
@@ -225,8 +233,10 @@ export class Wall extends DurableObject {
         this.query('SELECT rowid AS position,* FROM posts WHERE board=? ORDER BY rowid DESC',bid)
       const removed=rows.filter(r=>!r.id).map(r=>r.post)
       const posts=rows.filter(r=>r.id).map(row=>{
-        const {likes,...body}=JSON.parse(row.body)
-        return {...body,id:row.id,position:row.position,mine:row.owner===owner,likes:likes.length,liked:likes.includes(owner)}
+        const {likes,poll,...body}=JSON.parse(row.body)
+        const out={...body,id:row.id,position:row.position,mine:row.owner===owner,likes:likes.length,liked:likes.includes(owner)}
+        if(poll)out.poll={options:poll.options.map(o=>({id:o.id,text:o.text,votes:o.votes.length,voted:o.votes.includes(owner)}))}
+        return out
       })
       return json({...formatBoard(board),posts,cursor,delta,removed})
     }
@@ -240,9 +250,12 @@ export class Wall extends DurableObject {
     const key=action==='post'?id():pid
     const cols=board.layout==='columns'?parseCols(board.columns):[]
     if(action==='post'){
-      const file=data.image,thumb=data.thumbnail
+      const hasPoll=data.poll!==undefined&&data.poll!==''
+      const poll=hasPoll?cleanPoll(data.poll):null
+      if(hasPoll&&!poll)return error('投票至少需 2 個有效選項')
+      const file=poll?null:data.image,thumb=poll?null:data.thumbnail
       if(thumb&&(!file||thumb.type!=='image/jpeg'||!thumb.size||thumb.size>131072))return error('縮圖格式或大小不符')
-      if(!text&&!file)return error('請加入內容')
+      if(!text&&!file&&!poll)return error('請加入內容')
       if(file){
         if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3145728)return error('請選擇 3 MB 內的 JPG、PNG 或 WebP')
         const path=bid+'/'+key
@@ -265,6 +278,7 @@ export class Wall extends DurableObject {
       const col=cols.length?(cols.some(c=>c.id===data.col)?data.col:cols[0].id):undefined
       const postBody={text,name:cut(data.name,32)||'匿名',image:!!file,thumbnail:!!thumb,likes:[],comments:[]}
       if(col)postBody.col=col
+      if(poll)postBody.poll=poll
       this.query('INSERT INTO posts VALUES(?,?,?,?)',key,bid,owner,JSON.stringify(postBody))
     }else{
       const row=this.query('SELECT * FROM posts WHERE board=? AND id=?',bid,pid||'')[0]
@@ -283,7 +297,13 @@ export class Wall extends DurableObject {
         if(!cols.length||!cols.some(c=>c.id===data.col))return error('找不到目標欄位')
         body.col=data.col
       }
-      else if(action==='edit'&&owner===row.owner&&(text||body.image))body.text=text
+      else if(action==='vote'){
+        if(!body.poll||!body.poll.options.some(o=>o.id===data.option))return error('找不到投票選項')
+        const already=body.poll.options.find(o=>o.id===data.option).votes.includes(owner)
+        for(const o of body.poll.options)o.votes=o.votes.filter(x=>x!==owner)
+        if(!already)body.poll.options.find(o=>o.id===data.option).votes.push(owner)
+      }
+      else if(action==='edit'&&owner===row.owner&&(text||body.image||body.poll))body.text=text
       else if(action==='like')body.likes=body.likes.includes(owner)?body.likes.filter(x=>x!==owner):[...body.likes,owner]
       else if(action==='comment'&&text&&body.comments.length<100)body.comments.push(text.slice(0,300))
       else return error('無法執行此操作',403)

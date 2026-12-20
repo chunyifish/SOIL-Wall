@@ -70,9 +70,25 @@ aside{text-align:center;padding:14vh 0;color:#557060}
 .col-row button{padding:6px 8px;flex:0 0 auto}
 .col-add-btn{border:1px dashed #b9cbbc;color:#286747;font-size:14px;padding:8px;width:100%}
 select{font:inherit;color:inherit;border-radius:10px;padding:10px 12px;border:1px solid #ccd8ce;width:100%;background:white;margin-top:6px}
-.media-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.media-bar button{border:1px solid #ccd8ce;background:#f4f8f5;padding:9px 8px;font-size:15px}
+.media-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.media-bar button{border:1px solid #ccd8ce;background:#f4f8f5;padding:9px 4px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:2px}
+.media-bar button svg{margin-right:2px;width:16px;height:16px;flex:0 0 auto}
 .media-bar button:hover{background:#e4ede6;border-color:#a9bfae}
+.media-bar [aria-pressed=true]{background:#286747;color:white;border-color:#286747}
+.poll-box{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+.poll-opt{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border:1px solid #1b372026;border-radius:10px;background:#ffffffb8;overflow:hidden;text-align:left;white-space:normal;font-size:15px}
+.poll-opt:hover:not(:disabled){background:white;border-color:#28674788}
+.poll-opt:disabled{opacity:1;cursor:default}
+.poll-opt.voted{border-color:#286747;background:white;font-weight:600}
+.poll-fill{position:absolute;inset:0 auto 0 0;background:#d3e6d8;transition:width .25s ease;pointer-events:none}
+.poll-opt.voted .poll-fill{background:#b9dabf}
+.poll-txt,.poll-num{position:relative;z-index:1}
+.poll-num{font-size:13px;color:#3f5b4a;flex:0 0 auto}
+.poll-total{font-size:13px;color:#557060}
+.slide-poll{width:min(760px,82vw);margin:24px auto 0;font-weight:400;white-space:normal}
+.slide-poll .poll-opt{font-size:min(2.6vw,26px);padding:14px 20px;border-radius:14px}
+.slide-poll .poll-num{font-size:min(2vw,20px)}
+.slide-poll .poll-total{font-size:18px;display:block;text-align:right;margin-top:4px}
 .media-hint{font-size:13px;color:#607869;margin-top:-8px}
 .attach-preview{display:flex;align-items:center;gap:12px;background:#f4f8f5;border:1px solid #d4dfd6;border-radius:12px;padding:8px 10px}
 .attach-preview img{width:auto;max-width:58%;max-height:110px;margin:0;border-radius:8px;object-fit:contain;background:white}
