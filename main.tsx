@@ -175,6 +175,16 @@ function App(){
  function leave(){show('');if(document.fullscreenElement)document.exitFullscreen()}
  function turn(delta:number){show(orderedPosts[(current+delta+orderedPosts.length)%orderedPosts.length].id)}
  useEffect(()=>{
+  if(!modal||modal==='登入')return
+  const onKey=(e:KeyboardEvent)=>{
+   if(e.key!=='Escape')return
+   if(subTool)setSubTool('')
+   else dialog()
+  }
+  window.addEventListener('keydown',onKey)
+  return ()=>window.removeEventListener('keydown',onKey)
+ },[modal,subTool])
+ useEffect(()=>{
   if(!slide)return
   if(current<0){leave();return}
   let timer:number
@@ -294,7 +304,7 @@ function App(){
  </>}
  </>}
  </main>
- {modal&&<div className="veil"><form className="panel" onPaste={modal==='新增貼文'?onPostPaste:undefined} onSubmit={e=>{
+ {modal&&<div className="veil" onMouseDown={e=>{if(e.target===e.currentTarget&&modal!=='登入')dialog()}}><form className="panel" onPaste={modal==='新增貼文'?onPostPaste:undefined} onSubmit={e=>{
    e.preventDefault();const form=new FormData(e.currentTarget)
    if(modal==='編輯看板')return void manage(selected!,Object.fromEntries(form))
    if(modal==='管理欄位')return void saveCols(colsDraft)
@@ -347,7 +357,7 @@ function App(){
   {pollOpts.map((v,i)=><div key={i} className="col-row"><input value={v} maxLength={80} placeholder={'選項 '+(i+1)} onChange={e=>setPollOpts(pollOpts.map((x,k)=>k===i?e.target.value:x))}/>
   <button type="button" disabled={pollOpts.length<=2} aria-label="移除選項" onClick={()=>setPollOpts(pollOpts.filter((_,k)=>k!==i))}>✕</button></div>)}
   {pollOpts.length<6&&<button type="button" className="col-add-btn" onClick={()=>setPollOpts([...pollOpts,''])}>＋ 新增選項</button>}
-  <small className="media-hint">單選投票，可隨時改投或取消（上限 6 項）</small>
+  <div className="poll-meta"><small className="media-hint">單選投票，可改投或取消（上限 6 項）</small><button type="button" className="poll-off" onClick={()=>{setPollOn(false);setPollOpts(['',''])}}>取消投票</button></div>
  </div>:attachUrl?<div className="attach-preview"><img alt="待發布圖片預覽" src={attachUrl}/><button type="button" disabled={busy} onClick={()=>setAttach(null)}>✕ 移除圖片</button></div>:<small className="media-hint">支援 Ctrl+V 直接貼上截圖 · 上傳前自動壓縮</small>}</>:
  <><label>看板標題<input required name="title" defaultValue={selected?.title} maxLength={100}/></label><label>說明<textarea name="info" defaultValue={selected?.info} maxLength={300}/></label>
  {modal==='建立看板'&&<><div className="layout-pick"><span>版面</span><button type="button" aria-pressed={layoutDraft==='wall'} onClick={()=>setLayoutDraft('wall')}>自由牆面</button><button type="button" aria-pressed={layoutDraft==='columns'} onClick={()=>setLayoutDraft('columns')}>分欄看板</button></div>
@@ -356,7 +366,7 @@ function App(){
  <button type="button" disabled={colsDraft.length<=1} aria-label="移除" onClick={()=>setColsDraft(colsDraft.filter(x=>x.id!==c.id))}>✕</button></div>)}
  {colsDraft.length<12&&<button type="button" className="col-add-btn" onClick={()=>setColsDraft([...colsDraft,makeCol('')])}>＋ 新增欄位</button>}</div>}</>}</>}
  {error&&<p role="alert">{error}</p>}
- {modal!=='分享看板'&&<button className="primary" disabled={busy}>{busy?'處理中…':modal==='新增貼文'?'發布貼文':(modal==='編輯看板'||modal==='管理欄位')?'儲存':modal}</button>}
+ {modal!=='分享看板'&&<div className="panel-actions">{modal!=='登入'&&<button type="button" className="btn-cancel" disabled={busy} onClick={()=>dialog()}>取消</button>}<button className="primary" disabled={busy}>{busy?'處理中…':modal==='新增貼文'?'發布貼文':(modal==='編輯看板'||modal==='管理欄位')?'儲存':modal}</button></div>}
  </form></div>}
  {subTool==='draw'&&<DrawPad done={pickFile} cancel={()=>setSubTool('')}/>}
  {subTool==='camera'&&<CameraPad done={pickFile} cancel={()=>setSubTool('')}/>}

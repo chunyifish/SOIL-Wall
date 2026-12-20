@@ -1,5 +1,13 @@
 # SOIL Wall 進度
 
+## 2026-12-20　補齊彈窗取消按鈕、固定頭尾與 Esc／點背景關閉
+
+- 修正投票等長表單超出視窗高度時，頂部 `✕` 與底部按鈕被捲出畫面且缺少取消鈕的問題（[main.tsx](main.tsx)、[wall.css](wall.css)）：
+  - `.panel` 限制 `max-height: calc(100dvh - 32px)` 並可捲動；頂部標題列與底部操作列皆設 `position: sticky`，隨時可見。
+  - 所有非登入／非分享彈窗新增 **`取消`** 按鈕，並支援按 **`Esc`** 或**點擊背景遮罩**關閉；投票區新增 **`取消投票`** 按鈕。
+- `npm.cmd run build` 與 Edge 640px 矮視窗測試 `work/test-modal-cancel.py` 全數通過（`close`／`cancel`／`submit` 皆在視窗內，已檢視 `work/modal-cancel-short.png`）。
+- 已部署至 `soil-wall` **`9bde779c-7cbd-4faa-baaa-bada365a5ac5`**。
+
 ## 2026-12-20　投票功能（已部署與雲端實測）
 
 - **後端 [worker.js](worker.js)**（零新資料表、零遷移、沿用 `sync.ts` 增量同步）：
