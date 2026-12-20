@@ -16,6 +16,14 @@ SOIL Wall 是供教師與學生分享作品、整理觀點的協作學習牆。v
 
 本機啟動後可用安裝 Pillow、Playwright 和 Edge 的 Python 執行 `python tests/photos.py`。測試使用合成圖片，預設只連到本機。
 
+## 選配：AI 整理（Gemini API）
+
+教師端可選配 `GEMINI_API_KEY` 啟用頂部「AI 整理」按鈕，內含兩個分頁：「課堂總覽」（大家怎麼想／值得澄清的點／接下來可以問，支援複製與投影）與「主題分欄」（AI 建議 3–5 個主題、可預覽修改欄名，一鍵另存為新的分欄看板，原看板與圖片皆不受影響）。未設定金鑰時按鈕自動隱藏，其餘功能完全不受影響。
+
+- **送出內容已去識別化**：僅包含看板標題、欄名、匿名貼文文字（最多 200 則）與投票統計，不含學生姓名、圖片或訪客識別碼，並帶 `store: false`。
+- **預設模型**：`gemini-3.5-flash-lite`（透過 Interactions API `v1`），可另設 `GEMINI_MODEL` 覆寫。
+- **設定方式**：本機寫入 `.dev.vars` 的 `GEMINI_API_KEY=...`；正式站透過 `npx wrangler secret put GEMINI_API_KEY` 設定。請勿提交或分享任何金鑰。
+
 ## 本機試用 v0.1
 
 在此目錄開啟 PowerShell，首次安裝用 `npm.cmd ci`，再執行 `npm.cmd start`。本機已安裝相依套件。保持終端機運行，按 Ctrl+C 停止。已啟動時直接開啟 [本機教師入口](http://127.0.0.1:8791/)。
