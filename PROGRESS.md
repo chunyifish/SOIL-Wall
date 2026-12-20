@@ -1,6 +1,6 @@
 # SOIL Wall 進度
 
-## 2026-12-20　AI 整理：課堂總覽＋主題分欄（已部署，待設金鑰啟用）
+## 2026-12-20　AI 整理：課堂總覽＋主題分欄（已部署並通過真實 Gemini API 實測）
 
 - **後端 [worker.js](worker.js)**（零新套件、零新資料表、教師限定且完全選配）：
   - 抽取共用 `callGeminiJson()`，在 Worker 外層呼叫 Gemini Interactions API `POST /v1/interactions`（預設 `gemini-3.5-flash-lite`、`store: false`、結構化 JSON `response_format`），避免外部延遲卡住 DO。
@@ -9,9 +9,9 @@
 - **前端 [main.tsx](main.tsx)、[wall.css](wall.css)**：
   - 頂部按鈕整合為 **`AI 整理`**（僅教師且 `board.ai === true` 顯示，學生端完全隱藏），彈窗內含 **`課堂總覽`／`主題分欄`** 雙分頁：總覽支援複製／重新整理／投影；分欄支援預覽、直接改欄名、一鍵「另存為分欄看板」並自動開啟新板。
 - **文件**：[README.md](README.md) 同步更新 `GEMINI_API_KEY`／`GEMINI_MODEL` 與雙分頁說明。
-- **本機驗證（未連真實 Gemini API）**：`npm.cmd run build` 通過；5 套後端測試全數通過（`test-ai-organize.mjs` 含刪原圖後新板圖片仍為 200、`test-ai-summary.mjs`、`test-poll.mjs`、`test-columns.mjs`、`test-media-cache.mjs`）；Edge 測試 `test-ai-ui.py` 與 `test-ai-organize-ui.py` 通過（已檢視 `ai-modal-desktop.png`、`ai-slide-desktop.png`、`ai-organize-desktop.png`、`ai-organized-board.png`）。
-- **正式部署**：已部署至 `soil-wall` **`ed11f5d8-c85c-49de-8c9f-8474bc046a8d`**（100%），並確認 `soil` 維持 `2bd929ff-4e9a-4d71-ba2a-f136aceec2b9`（100%）未受影響。尚未設定 `GEMINI_API_KEY` Secret，按鈕預設安全隱藏。
-- **尚未進行**：設定真實 `GEMINI_API_KEY` 後的端對端測試。
+- **本機驗證**：`npm.cmd run build` 通過；5 套後端測試全數通過（`test-ai-organize.mjs` 含刪原圖後新板圖片仍為 200、`test-ai-summary.mjs`、`test-poll.mjs`、`test-columns.mjs`、`test-media-cache.mjs`）；Edge 測試 `test-ai-ui.py` 與 `test-ai-organize-ui.py` 通過（已檢視 `ai-modal-desktop.png`、`ai-slide-desktop.png`、`ai-organize-desktop.png`、`ai-organized-board.png`）。
+- **正式部署與真實 Gemini API 實測**：已部署至 `soil-wall` **`ed11f5d8-c85c-49de-8c9f-8474bc046a8d`**（100%），並已將 `GEMINI_API_KEY` 設為 `soil-wall` Worker Secret（未寫入專案檔或 Git）。`work/cloud-ai-smoke.mjs`（**16 次請求**）通過：教師端 `ai: true`、學生端隱藏且 `401`、`ai-summary` 回傳 `200`（3 主題／1 迷思／2 追問）、`ai-organize` 回傳 `200`（3 群組），測後已刪文、移至垃圾桶並登出。
+- **尚未進行**：真實課堂 50–200 則貼文下的 AI 整理品質與回應時間觀察。
 
 ## 2026-12-20　補齊彈窗取消按鈕、固定頭尾與 Esc／點背景關閉
 
