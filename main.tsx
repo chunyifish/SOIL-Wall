@@ -7,8 +7,11 @@ import './wall.css'
 import {boardSync} from './sync'
 import {preparePhoto} from './photos'
 
-type Board={id:string,title:string,info:string,state:string,total:number}
-type Post={id:string,name:string,text:string,image:boolean,thumbnail?:boolean,mine:boolean,likes:number,liked:boolean,comments:string[]}
+type Column={id:string,title:string}
+type Board={id:string,title:string,info:string,state:string,total:number,layout?:'wall'|'columns',columns?:Column[]}
+type Post={id:string,name:string,text:string,image:boolean,thumbnail?:boolean,mine:boolean,likes:number,liked:boolean,comments:string[],col?:string}
+const colPresets=[['分組',['第 1 組','第 2 組','第 3 組','第 4 組']],['KWL',['已知','想問','學到']],['任務',['待討論','進行中','完成']]] as const
+const makeCol=(title=''):Column=>({id:crypto.randomUUID(),title})
 const visitor=localStorage.wallVisitor ||= crypto.randomUUID()
 const [mode,key]=location.hash.slice(1).split('/')
 const teacher=mode!=='join'
@@ -47,16 +50,29 @@ function App(){
  const [tab,setTab]=useState(0),[query,setQuery]=useState(''),[live,setLive]=useState(false)
  const [selected,setSelected]=useState<Board>(),[pastel,tint]=useState(true)
  const [slide,show]=useState(''),[controls,wake]=useState(true)
+ const [layoutDraft,setLayoutDraft]=useState<'wall'|'columns'>('wall')
+ const [colsDraft,setColsDraft]=useState<Column[]>(()=>['第 1 組','第 2 組','第 3 組'].map(makeCol))
+ const [targetCol,setTargetCol]=useState(''),[activeCol,setActiveCol]=useState('')
  const posts=board?.posts||[]
+ const isColumns=board?.layout==='columns'&&!!board.columns?.length
+ const boardCols=isColumns?board!.columns!:[]
+ const colOf=(p:Post)=>boardCols.some(c=>c.id===p.col)?p.col!:boardCols[0]?.id||''
+ const colTitle=(cid:string)=>boardCols.find(c=>c.id===cid)?.title||''
+ const orderedPosts=isColumns?boardCols.flatMap(c=>posts.filter(p=>colOf(p)===c.id)):posts
+ const currentColId=boardCols.some(c=>c.id===activeCol)?activeCol:(boardCols[0]?.id||'')
  const [photoId,setPhotoId]=useState('')
  const photo=photoId&&posts.find(p=>p.id===photoId)
  function enlarge(p:Post){
   setPhotoId(p.id)
   document.documentElement.requestFullscreen?.().catch(()=>{})
  }
- const current=posts.findIndex(p=>p.id===slide)
+ const current=orderedPosts.findIndex(p=>p.id===slide)
  const open=board?.state==='open'
  function dialog(name=''){setError('');setModal(name)}
+ function openCreate(){setSelected(undefined);setLayoutDraft('wall');setColsDraft(['第 1 組','第 2 組','第 3 組'].map(makeCol));dialog('建立看板')}
+ function openPost(cid=''){setTargetCol(cid||currentColId);dialog('新增貼文')}
+ function openManageCols(){setColsDraft(boardCols.map(c=>({...c})));dialog('管理欄位')}
+ function closeMenu(el:HTMLElement){el.closest('details')?.removeAttribute('open')}
  async function run(fn:()=>Promise<void>){
   if(busy)return
   setBusy(true);setError('')
@@ -101,11 +117,30 @@ function App(){
  function manage(b:Board,data:object){
   return run(async()=>{await api('manage/'+b.id,data);await home();if(key)await refresh();dialog()})
  }
- function interact(action:string,p:Post,text=''){
-  run(async()=>{await api(action+'/'+key+'/'+p.id,{text});await refresh()})
+ function interact(action:string,p:Post,payload:string|object=''){
+  run(async()=>{await api(action+'/'+key+'/'+p.id,typeof payload==='string'?{text:payload}:payload);await refresh()})
+ }
+ function saveCols(next:Column[]){
+  return run(async()=>{await api('manage/'+key,{columns:next});await refresh();dialog()})
+ }
+ function shiftCol(index:number,delta:number){
+  const next=[...boardCols];const j=index+delta
+  if(j<0||j>=next.length)return
+  ;[next[index],next[j]]=[next[j],next[index]]
+  saveCols(next)
+ }
+ function renameCol(col:Column){
+  const v=prompt('修改欄位名稱',col.title)?.trim()
+  if(v&&v!==col.title)saveCols(boardCols.map(c=>c.id===col.id?{...c,title:v.slice(0,40)}:c))
+ }
+ function removeCol(col:Column){
+  if(boardCols.length<=1)return alert('至少需保留一個欄位。')
+  const count=posts.filter(p=>colOf(p)===col.id).length
+  const msg=count?`「${col.title}」內有 ${count} 則貼文，移除後會自動移至第一個剩餘欄位。確定移除？`:`移除欄位「${col.title}」？`
+  if(confirm(msg))saveCols(boardCols.filter(c=>c.id!==col.id))
  }
  function leave(){show('');if(document.fullscreenElement)document.exitFullscreen()}
- function turn(delta:number){show(posts[(current+delta+posts.length)%posts.length].id)}
+ function turn(delta:number){show(orderedPosts[(current+delta+orderedPosts.length)%orderedPosts.length].id)}
  useEffect(()=>{
   if(!slide)return
   if(current<0){leave();return}
@@ -122,24 +157,50 @@ function App(){
  },[slide,posts])
  function present(p:Post){show(p.id);document.documentElement.requestFullscreen?.().catch(()=>{})}
  const visible=list.filter(b=>(tab===0?['open','closed']:tab===1?['archived']:['trash']).includes(b.state)&&b.title.includes(query))
+ function renderCard(p:Post,i:number,shelfMode:boolean){
+  const canMove=isColumns&&(teacher||(open&&p.mine))&&boardCols.length>1
+  const canEdit=open&&p.mine
+  const canRemove=teacher||(p.mine&&open)
+  const hasMenu=shelfMode&&(canEdit||canMove||canRemove)
+  return <article key={p.id} style={{background:pastel?colors[i%4]:'white'}}>
+  <div className="card-head"><small>{p.name}</small>
+  {hasMenu&&<details className="card-menu"><summary aria-label="貼文操作">⋮</summary>
+  <div className="menu-pop">
+  {canEdit&&<button type="button" onClick={e=>{closeMenu(e.currentTarget);const v=prompt('修改文字',p.text);if(v!==null)interact('edit',p,v)}}>編輯</button>}
+  {canMove&&<><hr/><small className="menu-label">移至欄位</small>{boardCols.filter(c=>c.id!==colOf(p)).map(c=><button key={c.id} type="button" onClick={e=>{closeMenu(e.currentTarget);interact('move',p,{col:c.id})}}>{c.title}</button>)}</>}
+  {canRemove&&<><hr/><button type="button" className="danger" onClick={e=>{closeMenu(e.currentTarget);confirm('刪除此貼文？')&&interact('remove',p)}}>刪除</button></>}
+  </div></details>}</div>
+  <div className="answer" onClick={()=>teacher&&present(p)}>{p.text}{p.image&&
+  <button className="preview" aria-label="放大圖片" onClick={e=>{e.stopPropagation();enlarge(p)}}>
+  <img alt="投稿圖片" loading="lazy" decoding="async" src={thumb(p)} onError={e=>{
+   if(e.currentTarget.getAttribute('src')!==image(p))e.currentTarget.src=image(p)
+  }}/></button>}</div>
+  <footer><button disabled={!open} onClick={()=>interact('like',p)}><Heart fill={p.liked?'currentColor':'none'}/>{p.likes}</button>
+  {!shelfMode&&canEdit&&<button onClick={()=>{const v=prompt('修改文字',p.text);if(v!==null)interact('edit',p,v)}}>編輯</button>}
+  {!shelfMode&&canRemove&&<button onClick={()=>confirm('刪除此貼文？')&&interact('remove',p)}>刪除</button>}</footer>
+  <details><summary>留言 {p.comments.length}</summary>{p.comments.map((c,k)=><p key={k}>{c}</p>)}
+  {open&&<form onSubmit={e=>{e.preventDefault();const f=e.currentTarget;run(async()=>{await api('comment/'+key+'/'+p.id,{text:f.reply.value});f.reset();await refresh()})}}><input name="reply" required maxLength={300} placeholder="寫下留言"/><button disabled={busy}>送出</button></form>}</details>
+  </article>
+ }
  return <>
  <nav><b><Sprout/> SOIL Wall</b>{teacher&&key&&<a href="/">← 我的看板</a>}
  {board&&<small>{live?'● 已連線':'連線中…'}</small>}
  {board&&teacher&&<><button onClick={()=>dialog('分享看板')}><QrCode/> 分享</button>
- <button className="primary" disabled={!posts.length} onClick={()=>present(posts[0])}><Maximize/> 展示</button></>}
+ {isColumns&&<button onClick={openManageCols}>管理欄位</button>}
+ <button className="primary" disabled={!orderedPosts.length} onClick={()=>present(orderedPosts[0])}><Maximize/> 展示</button></>}
  {teacher&&!key&&modal!=='登入'&&<><input placeholder="搜尋看板" onChange={e=>setQuery(e.target.value)}/><button onClick={()=>run(async()=>{await api('logout',{});location.reload()})}>登出</button></>}
  </nav>
  {!modal&&error&&<p role="alert">{error}</p>}
- <main>
+ <main className={isColumns?'shelf-main':undefined}>
  {!key&&teacher&&!modal.includes('登入')&&<>
- <header><h1>我的看板</h1><button className="primary" onClick={()=>{setSelected(undefined);dialog('建立看板')}}><Plus/>建立看板</button></header>
+ <header><h1>我的看板</h1><button className="primary" onClick={openCreate}><Plus/>建立看板</button></header>
  <div className="tabs">{['全部','已封存','垃圾桶'].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>setTab(i)}>{t}</button>)}</div>
  <section>{visible.map((b,i)=>{
   const Icon=icons[i%6]
   return <article key={b.id}><a href={tab?undefined:'#teach/'+b.id}>
   <div className="cover" style={{background:colors[i%6]}}><Icon size={60} strokeWidth={1}/></div>
   <h3>{b.title}</h3></a>
-  <footer><small>{b.total} 則貼文 {b.state==='closed'?' · 停止投稿':''}</small>
+  <footer><small>{b.total} 則貼文{b.layout==='columns'?' · 分欄':''}{b.state==='closed'?' · 停止投稿':''}</small>
   {!tab&&<><button onClick={()=>{setSelected(b);dialog('編輯看板')}}>編輯</button><button onClick={()=>manage(b,{copy:true})}>複製空板</button><button onClick={()=>manage(b,{state:'archived'})}>封存</button></>}
   {!!tab&&<button onClick={()=>manage(b,{state:'closed'})}>還原</button>}
   {tab!==2&&<button onClick={()=>confirm('移至垃圾桶？')&&manage(b,{state:'trash'})}>移除</button>}</footer></article>
@@ -150,28 +211,49 @@ function App(){
  <header><div><h1>{board.title}</h1>{board.info&&<p>{board.info}</p>}</div>
  {teacher&&<div className="tools"><button onClick={()=>manage(board,{state:open?'closed':'open'})}>{open?'停止投稿':'開放投稿'}</button>
  <button aria-pressed={!pastel} onClick={()=>tint(false)}>白色</button><button aria-pressed={pastel} onClick={()=>tint(true)}>淡色</button></div>}</header>
- <header><small>{posts.length} 則貼文 {!open&&' · 已停止投稿'}</small>{open&&<button className="primary" onClick={()=>dialog('新增貼文')}><Plus/>新增貼文</button>}</header>
+ {!isColumns&&<>
+ <header><small>{posts.length} 則貼文 {!open&&' · 已停止投稿'}</small>{open&&<button className="primary" onClick={()=>openPost()}><Plus/>新增貼文</button>}</header>
  {!posts.length&&<aside>尚無貼文</aside>}
- <div className="wall">{posts.map((p,i)=><article key={p.id} style={{background:pastel?colors[i%4]:'white'}}>
- <small>{p.name}</small><div className="answer" onClick={()=>teacher&&present(p)}>{p.text}{p.image&&
- <button className="preview" aria-label="放大圖片" onClick={e=>{e.stopPropagation();enlarge(p)}}>
- <img alt="投稿圖片" loading="lazy" decoding="async" src={thumb(p)} onError={e=>{
-  if(e.currentTarget.getAttribute('src')!==image(p))e.currentTarget.src=image(p)
- }}/></button>}</div>
- <footer><button disabled={!open} onClick={()=>interact('like',p)}><Heart fill={p.liked?'currentColor':'none'}/>{p.likes}</button>
- {open&&p.mine&&<button onClick={()=>{const v=prompt('修改文字',p.text);if(v!==null)interact('edit',p,v)}}>編輯</button>}
- {(teacher||(p.mine&&open))&&<button onClick={()=>confirm('刪除此貼文？')&&interact('remove',p)}>刪除</button>}</footer>
- <details><summary>留言 {p.comments.length}</summary>{p.comments.map((c,k)=><p key={k}>{c}</p>)}
- {open&&<form onSubmit={e=>{e.preventDefault();const f=e.currentTarget;run(async()=>{await api('comment/'+key+'/'+p.id,{text:f.reply.value});f.reset();await refresh()})}}><input name="reply" required maxLength={300} placeholder="寫下留言"/><button disabled={busy}>送出</button></form>}</details>
- </article>)}</div>
+ <div className="wall">{posts.map((p,i)=>renderCard(p,i,false))}</div>
+ </>}
+ {isColumns&&<>
+ {!open&&<small className="closed-note">{posts.length} 則貼文 · 已停止投稿</small>}
+ <div className="shelf-tabs" role="tablist" aria-label="切換欄位">
+ {boardCols.map(c=><button key={c.id} type="button" role="tab" aria-selected={currentColId===c.id} onClick={()=>setActiveCol(c.id)}>{c.title} <span>{posts.filter(p=>colOf(p)===c.id).length}</span></button>)}
+ </div>
+ <div className="shelf">
+ {boardCols.map((col,idx)=>{
+  const items=posts.filter(p=>colOf(p)===col.id)
+  return <div key={col.id} className={'col'+(currentColId===col.id?' active':'')}>
+  <div className="col-head"><strong>{col.title}</strong>
+  {teacher&&<details className="card-menu"><summary aria-label="欄位操作">⋮</summary>
+  <div className="menu-pop">
+  <button type="button" onClick={e=>{closeMenu(e.currentTarget);renameCol(col)}}>改名</button>
+  {idx>0&&<button type="button" onClick={e=>{closeMenu(e.currentTarget);shiftCol(idx,-1)}}>← 左移</button>}
+  {idx<boardCols.length-1&&<button type="button" onClick={e=>{closeMenu(e.currentTarget);shiftCol(idx,1)}}>→ 右移</button>}
+  {boardCols.length>1&&<><hr/><button type="button" className="danger" onClick={e=>{closeMenu(e.currentTarget);removeCol(col)}}>移除欄位</button></>}
+  </div></details>}</div>
+  {open&&<button type="button" className="col-add" aria-label={'新增貼文到 '+col.title} onClick={()=>openPost(col.id)}><Plus size={18}/></button>}
+  <div className="col-list">
+  {items.map((p,i)=>renderCard(p,i+idx,true))}
+  {!items.length&&<p className="col-empty">尚無貼文</p>}
+  </div>
+  </div>
+ })}
+ </div>
+ </>}
  </>}
  </main>
  {modal&&<div className="veil"><form className="panel" onSubmit={e=>{
    e.preventDefault();const form=new FormData(e.currentTarget)
    if(modal==='編輯看板')return void manage(selected!,Object.fromEntries(form))
+   if(modal==='管理欄位')return void saveCols(colsDraft)
    run(async()=>{
     if(modal==='登入'){await api('login',Object.fromEntries(form));location.reload()}
-    if(modal==='建立看板')location.hash='teach/'+await api('boards',Object.fromEntries(form))
+    if(modal==='建立看板'){
+     const payload={...Object.fromEntries(form),layout:layoutDraft,...(layoutDraft==='columns'?{columns:colsDraft.filter(c=>c.title.trim())}:{})}
+     location.hash='teach/'+await api('boards',payload)
+    }
     if(modal==='新增貼文'){
       await preparePhoto(form)
       await api('post/'+key,form);dialog();await refresh()
@@ -181,14 +263,31 @@ function App(){
  <header><h2>{modal==='登入'?'教師登入':modal}</h2>{modal!=='登入'&&<button type="button" onClick={()=>dialog()}>✕</button>}</header>
  {modal==='登入'?<input required type="password" name="password" placeholder="教師密碼"/>:
  modal==='分享看板'?<><QRCodeSVG value={link} size={220} marginSize={3}/><input readOnly value={link} onFocus={e=>e.target.select()}/>{location.hostname==='127.0.0.1'&&<small>本機試用，請以另一個瀏覽器開啟。手機無法連到此網址。</small>}<a href={link} target="_blank" rel="noreferrer">開啟學生頁 ↗</a></>:
- modal==='新增貼文'?<><strong>{board?.title}</strong><input name="name" maxLength={32} placeholder="姓名或組別（選填）"/><textarea name="text" placeholder="寫下你的想法" maxLength={1000}/><label><ImagePlus/> 照片 · 上傳前自動壓縮<input name="image" disabled={busy} type="file" accept="image/png,image/jpeg,image/webp"/></label></>:
- <><label>看板標題<input required name="title" defaultValue={selected?.title} maxLength={100}/></label><label>說明<textarea name="info" defaultValue={selected?.info} maxLength={300}/></label></>}
+ modal==='管理欄位'?<div className="col-editor">
+ {colsDraft.map((c,i)=>{
+  const count=posts.filter(p=>colOf(p)===c.id).length
+  return <div key={c.id} className="col-row"><input value={c.title} maxLength={40} placeholder={'欄位 '+(i+1)} onChange={e=>setColsDraft(colsDraft.map(x=>x.id===c.id?{...x,title:e.target.value}:x))}/>
+  <button type="button" disabled={i===0} aria-label="上移" onClick={()=>{const a=[...colsDraft];[a[i-1],a[i]]=[a[i],a[i-1]];setColsDraft(a)}}>↑</button>
+  <button type="button" disabled={i===colsDraft.length-1} aria-label="下移" onClick={()=>{const a=[...colsDraft];[a[i+1],a[i]]=[a[i],a[i+1]];setColsDraft(a)}}>↓</button>
+  <button type="button" disabled={colsDraft.length<=1} aria-label="移除" onClick={()=>{if(count&&!confirm(`「${c.title}」內有 ${count} 則貼文，儲存後會移至第一個剩餘欄位。確定移除？`))return;setColsDraft(colsDraft.filter(x=>x.id!==c.id))}}>✕</button></div>
+ })}
+ {colsDraft.length<12&&<button type="button" className="col-add-btn" onClick={()=>setColsDraft([...colsDraft,makeCol('新欄位')])}>＋ 新增欄位</button>}
+ <small>最多 12 欄。移除含貼文的欄位時，貼文會移至第 1 欄。</small></div>:
+ modal==='新增貼文'?<><strong>{board?.title}</strong>
+ {isColumns&&<label>所屬欄位<select name="col" defaultValue={boardCols.some(c=>c.id===targetCol)?targetCol:boardCols[0]?.id}>{boardCols.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}
+ <input name="name" maxLength={32} placeholder="姓名或組別（選填）"/><textarea name="text" placeholder="寫下你的想法" maxLength={1000}/><label><ImagePlus/> 照片 · 上傳前自動壓縮<input name="image" disabled={busy} type="file" accept="image/png,image/jpeg,image/webp"/></label></>:
+ <><label>看板標題<input required name="title" defaultValue={selected?.title} maxLength={100}/></label><label>說明<textarea name="info" defaultValue={selected?.info} maxLength={300}/></label>
+ {modal==='建立看板'&&<><div className="layout-pick"><span>版面</span><button type="button" aria-pressed={layoutDraft==='wall'} onClick={()=>setLayoutDraft('wall')}>自由牆面</button><button type="button" aria-pressed={layoutDraft==='columns'} onClick={()=>setLayoutDraft('columns')}>分欄看板</button></div>
+ {layoutDraft==='columns'&&<div className="col-editor"><div className="presets">{colPresets.map(([label,list])=><button key={label} type="button" onClick={()=>setColsDraft(list.map(makeCol))}>{label}</button>)}</div>
+ {colsDraft.map((c,i)=><div key={c.id} className="col-row"><input value={c.title} maxLength={40} placeholder={'欄位 '+(i+1)} onChange={e=>setColsDraft(colsDraft.map(x=>x.id===c.id?{...x,title:e.target.value}:x))}/>
+ <button type="button" disabled={colsDraft.length<=1} aria-label="移除" onClick={()=>setColsDraft(colsDraft.filter(x=>x.id!==c.id))}>✕</button></div>)}
+ {colsDraft.length<12&&<button type="button" className="col-add-btn" onClick={()=>setColsDraft([...colsDraft,makeCol('')])}>＋ 新增欄位</button>}</div>}</>}</>}
  {error&&<p role="alert">{error}</p>}
- {modal!=='分享看板'&&<button className="primary" disabled={busy}>{busy?'處理中…':modal==='新增貼文'?'發布貼文':modal==='編輯看板'?'儲存':modal}</button>}
+ {modal!=='分享看板'&&<button className="primary" disabled={busy}>{busy?'處理中…':modal==='新增貼文'?'發布貼文':(modal==='編輯看板'||modal==='管理欄位')?'儲存':modal}</button>}
  </form></div>}
  {photo&&<PhotoViewer post={photo} close={()=>setPhotoId('')}/>}
- {current>=0&&<div id="slide" onClick={()=>wake(true)}><h2>{board?.title}</h2><div>{posts[current].text}{posts[current].image&&<img alt="投影圖片" src={image(posts[current])}/>}</div>
- <p>{posts[current].name}　{current+1} / {posts.length}</p><footer hidden={!controls}><button onClick={()=>turn(-1)}>←</button><button onClick={()=>turn(1)}>→</button><button onClick={leave}>退出展示</button></footer></div>}
+ {current>=0&&<div id="slide" onClick={()=>wake(true)}><h2>{board?.title}</h2><div>{orderedPosts[current].text}{orderedPosts[current].image&&<img alt="投影圖片" src={image(orderedPosts[current])}/>}</div>
+ <p>{isColumns?colTitle(colOf(orderedPosts[current]))+' · ':''}{orderedPosts[current].name}　{current+1} / {orderedPosts.length}</p><footer hidden={!controls}><button onClick={()=>turn(-1)}>←</button><button onClick={()=>turn(1)}>→</button><button onClick={leave}>退出展示</button></footer></div>}
  </>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

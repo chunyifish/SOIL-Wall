@@ -69,12 +69,29 @@ const json=(value,status=200,headers={})=>Response.json(value,{status,headers:{'
 const error=(msg,status=400)=>json({error:msg},status)
 const id=()=>crypto.randomUUID()
 const cut=(v,n)=>typeof v==='string'?v.trim().slice(0,n):''
+const parseCols=raw=>{try{const a=JSON.parse(raw||'[]');return Array.isArray(a)?a.filter(c=>c&&typeof c.id==='string'&&typeof c.title==='string'):[]}catch{return []}}
+const cleanCols=raw=>{
+  if(!Array.isArray(raw))return []
+  const seen=new Set(),out=[]
+  for(const item of raw){
+    if(out.length>=12)break
+    const title=cut(typeof item==='string'?item:item?.title,40)
+    if(!title)continue
+    const cid=typeof item==='object'&&uuidRe.test(item?.id||'')&&!seen.has(item.id)?item.id:id()
+    seen.add(cid);out.push({id:cid,title})
+  }
+  return out
+}
+const formatBoard=row=>({...row,layout:row.layout==='columns'?'columns':'wall',columns:row.layout==='columns'?parseCols(row.columns):[]})
 
 export class Wall extends DurableObject {
   constructor(ctx,env){
     super(ctx,env)
     this.query=(sql,...args)=>ctx.storage.sql.exec(sql,...args).toArray()
-    this.query('CREATE TABLE IF NOT EXISTS boards (id TEXT PRIMARY KEY,title TEXT,info TEXT,state TEXT)')
+    this.query('CREATE TABLE IF NOT EXISTS boards (id TEXT PRIMARY KEY,title TEXT,info TEXT,state TEXT,layout TEXT DEFAULT \'wall\',columns TEXT DEFAULT \'[]\')')
+    const cols=this.query('PRAGMA table_info(boards)').map(r=>r.name)
+    if(!cols.includes('layout'))this.query("ALTER TABLE boards ADD COLUMN layout TEXT DEFAULT 'wall'")
+    if(!cols.includes('columns'))this.query("ALTER TABLE boards ADD COLUMN columns TEXT DEFAULT '[]'")
     this.query('CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY,board TEXT,owner TEXT,body TEXT)')
     this.query('CREATE INDEX IF NOT EXISTS by_board ON posts(board)')
     this.query('CREATE TABLE IF NOT EXISTS changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,board TEXT,post TEXT UNIQUE)')
@@ -149,10 +166,16 @@ export class Wall extends DurableObject {
     if(write&&action==='logout'){this.query('DELETE FROM sessions WHERE token=?',session||'');return json(true,200,{'Set-Cookie':'soilwall=; Path=/; Max-Age=0'})}
     if(action==='boards'){
       if(!teacher)return denied()
-      if(!write)return json(this.query('SELECT *, (SELECT count(*) FROM posts WHERE board=boards.id) AS total FROM boards ORDER BY rowid DESC'))
+      if(!write)return json(this.query('SELECT *, (SELECT count(*) FROM posts WHERE board=boards.id) AS total FROM boards ORDER BY rowid DESC').map(formatBoard))
       const key=id(),title=cut(data.title,100)
       if(!title)return error('請輸入標題')
-      this.query('INSERT INTO boards VALUES(?,?,?,?)',key,title,cut(data.info,300),'open')
+      const layout=data.layout==='columns'?'columns':'wall'
+      let columns=[]
+      if(layout==='columns'){
+        columns=cleanCols(data.columns)
+        if(!columns.length)columns=['第 1 組','第 2 組','第 3 組'].map(t=>({id:id(),title:t}))
+      }
+      this.query('INSERT INTO boards(id,title,info,state,layout,columns) VALUES(?,?,?,?,?,?)',key,title,cut(data.info,300),'open',layout,JSON.stringify(columns))
       return json(key)
     }
     const board=this.query('SELECT * FROM boards WHERE id=?',bid||'')[0]
@@ -160,8 +183,24 @@ export class Wall extends DurableObject {
     if(write&&action==='manage'){
       if(!teacher)return denied()
       if(data.copy){
-        const key=id()
-        this.query('INSERT INTO boards VALUES(?,?,?,?)',key,board.title+'（副本）',board.info,'open')
+        const key=id(),layout=board.layout==='columns'?'columns':'wall'
+        const copied=layout==='columns'?parseCols(board.columns).map(c=>({id:id(),title:c.title})):[]
+        this.query('INSERT INTO boards(id,title,info,state,layout,columns) VALUES(?,?,?,?,?,?)',key,board.title+'（副本）',board.info,'open',layout,JSON.stringify(copied))
+      }else if(Array.isArray(data.columns)){
+        if(board.layout!=='columns')return error('此看板不是分欄版面')
+        const next=cleanCols(data.columns)
+        if(!next.length)return error('請至少保留一個欄位')
+        this.query('UPDATE boards SET columns=? WHERE id=?',JSON.stringify(next),bid)
+        const valid=new Set(next.map(c=>c.id))
+        const rows=this.query('SELECT id,body FROM posts WHERE board=?',bid)
+        for(const r of rows){
+          const body=JSON.parse(r.body)
+          if(!valid.has(body.col)){
+            body.col=next[0].id
+            this.query('UPDATE posts SET body=? WHERE id=?',JSON.stringify(body),r.id)
+            this.query('INSERT OR REPLACE INTO changes(board,post) VALUES(?,?)',bid,r.id)
+          }
+        }
       }else if(data.title?.trim?.()){
         this.query('UPDATE boards SET title=?,info=? WHERE id=?',cut(data.title,100),cut(data.info,300),bid)
       }else if(['open','closed','archived','trash'].includes(data.state)){
@@ -189,16 +228,17 @@ export class Wall extends DurableObject {
         const {likes,...body}=JSON.parse(row.body)
         return {...body,id:row.id,position:row.position,mine:row.owner===owner,likes:likes.length,liked:likes.includes(owner)}
       })
-      return json({...board,posts,cursor,delta,removed})
+      return json({...formatBoard(board),posts,cursor,delta,removed})
     }
     if((action==='image'||action==='thumb')&&!write&&pid){
       const obj=await this.env.IMAGES.get(bid+'/'+pid+(action==='thumb'?'.thumb':''))
       return obj?new Response(obj.body,{headers:{'Content-Type':obj.httpMetadata.contentType,'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}}):error('圖片不存在',404)
     }
     if(!write||!owner||!/^[a-f0-9-]{36}$/.test(owner))return error('訪客識別失效',403)
-    if(board.state!=='open'&&!(teacher&&action==='remove'))return error('目前停止投稿',403)
+    if(board.state!=='open'&&!(teacher&&(action==='remove'||action==='move')))return error('目前停止投稿',403)
     const text=cut(data.text,1000)
     const key=action==='post'?id():pid
+    const cols=board.layout==='columns'?parseCols(board.columns):[]
     if(action==='post'){
       const file=data.image,thumb=data.thumbnail
       if(thumb&&(!file||thumb.type!=='image/jpeg'||!thumb.size||thumb.size>131072))return error('縮圖格式或大小不符')
@@ -222,7 +262,10 @@ export class Wall extends DurableObject {
           return error('已停止投稿',403)
         }
       }
-      this.query('INSERT INTO posts VALUES(?,?,?,?)',key,bid,owner,JSON.stringify({text,name:cut(data.name,32)||'匿名',image:!!file,thumbnail:!!thumb,likes:[],comments:[]}))
+      const col=cols.length?(cols.some(c=>c.id===data.col)?data.col:cols[0].id):undefined
+      const postBody={text,name:cut(data.name,32)||'匿名',image:!!file,thumbnail:!!thumb,likes:[],comments:[]}
+      if(col)postBody.col=col
+      this.query('INSERT INTO posts VALUES(?,?,?,?)',key,bid,owner,JSON.stringify(postBody))
     }else{
       const row=this.query('SELECT * FROM posts WHERE board=? AND id=?',bid,pid||'')[0]
       if(!row)return error('貼文不存在',404)
@@ -236,7 +279,11 @@ export class Wall extends DurableObject {
         }
         return json(true)
       }
-      if(action==='edit'&&owner===row.owner&&(text||body.image))body.text=text
+      if(action==='move'&&(teacher||(board.state==='open'&&row.owner===owner))){
+        if(!cols.length||!cols.some(c=>c.id===data.col))return error('找不到目標欄位')
+        body.col=data.col
+      }
+      else if(action==='edit'&&owner===row.owner&&(text||body.image))body.text=text
       else if(action==='like')body.likes=body.likes.includes(owner)?body.likes.filter(x=>x!==owner):[...body.likes,owner]
       else if(action==='comment'&&text&&body.comments.length<100)body.comments.push(text.slice(0,300))
       else return error('無法執行此操作',403)
