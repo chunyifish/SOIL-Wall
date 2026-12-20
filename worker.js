@@ -71,6 +71,18 @@ const organizeSchema={
   },
   required:['groups']
 }
+const notesSchema={
+  type:'object',
+  properties:{
+    headline:{type:'string'},
+    highlights:{type:'array',items:{type:'string'}},
+    pollSummary:{type:'array',items:{type:'string'}},
+    commentHighlights:{type:'array',items:{type:'string'}},
+    nextSteps:{type:'array',items:{type:'string'}},
+    shareText:{type:'string'}
+  },
+  required:['headline','highlights','pollSummary','commentHighlights','nextSteps','shareText']
+}
 
 async function callGeminiJson(env,systemInstruction,input,schema){
   const base=(env.GEMINI_API_BASE||'https://generativelanguage.googleapis.com').replace(/\/$/,'')
@@ -190,6 +202,39 @@ async function runAiApplyOrganize(bid,req,env){
   return json({boardId:out.boardId})
 }
 
+async function runAiNotes(bid,req,env){
+  const url=new URL(req.url)
+  if(req.headers.get('Origin')!==url.origin)return error('來源不符',403)
+  if(!env.GEMINI_API_KEY)return error('尚未設定 GEMINI_API_KEY',400)
+  const session=req.headers.get('Cookie')?.match(/(?:^|; )soilwall=([a-f0-9-]+)/)?.[1]
+  const payload=await env.WALL.getByName('soil-wall-v1').getNotesInput(session||'',bid)
+  if(payload.status)return error(payload.error,payload.status)
+  if(!payload.lines.length)return error('目前沒有可彙整的貼文、投票或留言')
+  const input=`看板標題：${payload.title}\n${payload.info?'說明：'+payload.info+'\n':''}貼文共 ${payload.totalPosts} 則（已去識別化，不含姓名）｜投票 ${payload.pollsCount} 則｜留言 ${payload.commentsCount} 則：\n${payload.lines.join('\n')}`
+  const out=await callGeminiJson(
+    env,
+    '你是臺灣課堂協作學習牆的課後整理助理，請用溫暖清楚的臺灣繁體中文產出一份可直接貼進簡報、課程群組或 Email 的課後教學紀錄。headline 用一句話總結本堂重點；highlights 整理 3–5 條主要討論成果（若有分欄請標示欄名）；pollSummary 摘要投票結果（無投票回傳空陣列）；commentHighlights 精選 0–3 則有價值的延伸留言重點（無留言回傳空陣列）；nextSteps 列出 2 條下週銜接或複習建議；shareText 寫成一段適合直接傳給全班或貼進課程公告的簡潔純文字（無 Markdown 符號、約 120–260 字）。勿編造數據、勿猜測學生身分。',
+    input,
+    notesSchema
+  )
+  if(!out.ok)return error(out.error,out.status)
+  const d=out.data
+  if(!d||typeof d.headline!=='string'||!Array.isArray(d.highlights)||!Array.isArray(d.pollSummary)||!Array.isArray(d.commentHighlights)||!Array.isArray(d.nextSteps)||typeof d.shareText!=='string')
+    return error('AI 回傳格式異常，請重試',502)
+  return json({
+    headline:cut(d.headline,160),
+    highlights:d.highlights.slice(0,6).map(x=>cut(x,220)).filter(Boolean),
+    pollSummary:d.pollSummary.slice(0,5).map(x=>cut(x,220)).filter(Boolean),
+    commentHighlights:d.commentHighlights.slice(0,4).map(x=>cut(x,200)).filter(Boolean),
+    nextSteps:d.nextSteps.slice(0,4).map(x=>cut(x,200)).filter(Boolean),
+    shareText:cut(d.shareText,900),
+    analyzed:payload.lines.length,
+    pollsCount:payload.pollsCount,
+    commentsCount:payload.commentsCount,
+    truncated:payload.truncated
+  })
+}
+
 export default {
   async fetch(req,env,ctx){
     const url=new URL(req.url)
@@ -199,10 +244,11 @@ export default {
       if(parts.length!==5||!bid||!pid)return error('找不到看板',404)
       return serveMedia(action,bid,pid,env,ctx)
     }
-    if(req.method==='POST'&&api==='api'&&(action==='ai-summary'||action==='ai-organize'||action==='ai-apply-organize')){
+    if(req.method==='POST'&&api==='api'&&(action==='ai-summary'||action==='ai-organize'||action==='ai-apply-organize'||action==='ai-notes')){
       if(parts.length!==4||!bid||!uuidRe.test(bid))return error('找不到看板',404)
       if(action==='ai-summary')return runAiSummary(bid,req,env)
       if(action==='ai-organize')return runAiOrganize(bid,req,env)
+      if(action==='ai-notes')return runAiNotes(bid,req,env)
       return runAiApplyOrganize(bid,req,env)
     }
     const res=await env.WALL.getByName('soil-wall-v1').fetch(req)
@@ -329,6 +375,39 @@ export class Wall extends DurableObject {
       if(body.image)copies.push({from:bid+'/'+pid,to:newBid+'/'+newPid,thumb:!!body.thumbnail})
     }
     return {boardId:newBid,copies}
+  }
+  getNotesInput(session,bid){
+    const teacher=session&&this.query('SELECT expires FROM sessions WHERE token=?',session)[0]?.expires>Date.now()
+    if(!teacher)return {status:401,error:'請重新登入教師端'}
+    const board=this.query('SELECT * FROM boards WHERE id=?',bid||'')[0]
+    if(!board)return {status:404,error:'找不到看板'}
+    if(['archived','trash'].includes(board.state))return {status:404,error:'看板已收起'}
+    const colMap=new Map((board.layout==='columns'?parseCols(board.columns):[]).map(c=>[c.id,c.title]))
+    const rows=this.query('SELECT body FROM posts WHERE board=? ORDER BY rowid DESC LIMIT 201',bid)
+    const lines=[]
+    let pollsCount=0,commentsCount=0,commentBudget=30
+    for(const r of rows.slice(0,200)){
+      const body=JSON.parse(r.body)
+      const parts=[]
+      if(body.col&&colMap.has(body.col))parts.push('['+colMap.get(body.col)+']')
+      if(body.likes?.length)parts.push('(讚'+body.likes.length+')')
+      if(body.text)parts.push(cut(body.text,250))
+      if(body.poll?.options?.length){
+        pollsCount++
+        const total=body.poll.options.reduce((s,o)=>s+o.votes.length,0)
+        parts.push('投票(共'+total+'票)：'+body.poll.options.map(o=>o.text+'('+o.votes.length+'票)').join('／'))
+      }
+      if(Array.isArray(body.comments)&&body.comments.length){
+        commentsCount+=body.comments.length
+        if(commentBudget>0){
+          const pick=body.comments.slice(-Math.min(3,commentBudget)).map(c=>cut(c,120)).filter(Boolean)
+          commentBudget-=pick.length
+          if(pick.length)parts.push('留言：'+pick.join(' | '))
+        }
+      }
+      if(parts.length)lines.push('- '+parts.join(' '))
+    }
+    return {title:board.title,info:board.info||'',totalPosts:Math.min(rows.length,200),pollsCount,commentsCount,lines,truncated:rows.length>200}
   }
   notify(board,post){
     if(post)this.query('INSERT OR REPLACE INTO changes(board,post) VALUES(?,?)',board,post)

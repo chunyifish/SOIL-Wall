@@ -1,5 +1,17 @@
 # SOIL Wall 進度
 
+## 2026-12-20　Logo 提案 v1（待選稿）
+
+- `outputs/soil-wall-logo-v1/` 含四款 SVG、與 SOIL Class／Meet 並列的離線比較頁及桌面與手機預覽。已用 Chrome 檢查 1180 和 390 px 寬度，未在真機驗證，未套用或部署。
+
+## 2026-12-20　AI 整理新增第三分頁：課後紀錄（已部署並通過真實 Gemini API 實測）
+
+- **後端 [worker.js](worker.js)**：新增 `Wall.getNotesInput(session, bid)` 與 `POST /api/ai-notes/:bid`（沿用 `callGeminiJson()`、`gemini-3.5-flash-lite`、`store: false`、教師限定），彙整去識別化各欄貼文（含按讚數）、投票統計與精選留言（最多 30 則留言、不含姓名／`X-Visitor`／圖片），回傳一句話總結、課堂重點、投票結果、精選留言、下次銜接建議與純文字分享短文。
+- **前端 [main.tsx](main.tsx)、[wall.css](wall.css)**：`AI 整理` 彈窗新增第 3 分頁 **`課後紀錄`**，提供 **`複製 MD`**（Markdown）與 **`複製分享短文`**（純文字公告）一鍵複製。
+- **文件**：[README.md](README.md) 同步更新為三分頁說明。
+- **本機驗證**：`npm.cmd run build` 通過；6 套後端測試全數通過（`test-ai-notes.mjs`、`test-ai-organize.mjs`、`test-ai-summary.mjs`、`test-poll.mjs`、`test-columns.mjs`、`test-media-cache.mjs`）；Edge `test-ai-notes-ui.py` 通過（已檢視 `work/ai-notes-desktop.png`）。
+- **正式部署與真實 Gemini API 實測**：已部署至 `soil-wall` **`a449ccc4-d282-4049-9cb5-b280c09cdee1`**（100%），並確認 `soil` 維持 `2bd929ff-4e9a-4d71-ba2a-f136aceec2b9`（100%）未受影響。`work/cloud-notes-smoke.mjs`（**14 次請求**）通過：學生 `401`、教師 `200`（`analyzed: 2`, `pollsCount: 1`, `commentsCount: 1`, `highlights: 2`, `pollSummary: 1`, `commentHighlights: 1`, `nextSteps: 2`, `shareLen: 172`），測後已刪文、移至垃圾桶並登出。
+
 ## 2026-12-20　AI 整理：課堂總覽＋主題分欄（已部署並通過真實 Gemini API 實測）
 
 - **後端 [worker.js](worker.js)**（零新套件、零新資料表、教師限定且完全選配）：

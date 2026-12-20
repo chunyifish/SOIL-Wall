@@ -13,6 +13,7 @@ type PollOption={id:string,text:string,votes:number,voted:boolean}
 type AiSummary={themes:{title:string,summary:string,count:number}[],misconceptions:string[],questions:string[],analyzed:number,truncated?:boolean}
 type AiGroup={title:string,items:{id:string,preview:string}[]}
 type AiOrganize={groups:AiGroup[],total:number,truncated?:boolean}
+type AiNotes={headline:string,highlights:string[],pollSummary:string[],commentHighlights:string[],nextSteps:string[],shareText:string,analyzed:number,pollsCount:number,commentsCount:number,truncated?:boolean}
 type Board={id:string,title:string,info:string,state:string,total:number,layout?:'wall'|'columns',columns?:Column[],ai?:boolean}
 type Post={id:string,name:string,text:string,image:boolean,thumbnail?:boolean,mine:boolean,likes:number,liked:boolean,comments:string[],col?:string,poll?:{options:PollOption[]}}
 const makeCol=(title=''):Column=>({id:crypto.randomUUID(),title})
@@ -62,7 +63,8 @@ function App(){
  const [pollOn,setPollOn]=useState(false),[pollOpts,setPollOpts]=useState<string[]>(['',''])
  const [subTool,setSubTool]=useState<''|'draw'|'camera'>('')
  const [summary,setSummary]=useState<AiSummary|null>(null),[aiSlide,setAiSlide]=useState(false),[aiBusy,setAiBusy]=useState(false),[copied,setCopied]=useState(false)
- const [aiTab,setAiTab]=useState<0|1>(0),[orgData,setOrgData]=useState<AiOrganize|null>(null),[orgApplying,setOrgApplying]=useState(false)
+ const [aiTab,setAiTab]=useState<0|1|2>(0),[orgData,setOrgData]=useState<AiOrganize|null>(null),[orgApplying,setOrgApplying]=useState(false)
+ const [notesData,setNotesData]=useState<AiNotes|null>(null),[notesCopied,setNotesCopied]=useState<''|'md'|'txt'>('')
  const fileRef=useRef<HTMLInputElement>(null),camRef=useRef<HTMLInputElement>(null)
  const posts=board?.posts||[]
  useEffect(()=>{
@@ -127,11 +129,30 @@ function App(){
   }catch(e){setError((e as Error).message)}
   finally{setOrgApplying(false)}
  }
+ async function fetchNotes(){
+  setAiBusy(true);setError('');setNotesCopied('')
+  try{setNotesData(await api('ai-notes/'+key,{}))}
+  catch(e){setError((e as Error).message)}
+  finally{setAiBusy(false)}
+ }
+ function notesMarkdown(n:AiNotes){
+  return [`# ${board?.title}｜課後教學紀錄`,'',n.headline,'',
+   '## 課堂重點',...n.highlights.map(x=>`- ${x}`),
+   ...(n.pollSummary.length?['','## 投票結果',...n.pollSummary.map(x=>`- ${x}`)]:[]),
+   ...(n.commentHighlights.length?['','## 精選留言',...n.commentHighlights.map(x=>`- ${x}`)]:[]),
+   '','## 下次銜接建議',...n.nextSteps.map((x,i)=>`${i+1}. ${x}`)].join('\n')
+ }
+ function copyNotes(kind:'md'|'txt'){
+  if(!notesData)return
+  const text=kind==='md'?notesMarkdown(notesData):notesData.shareText
+  navigator.clipboard?.writeText(text).then(()=>setNotesCopied(kind)).catch(()=>{})
+ }
  function openSummary(){setAiTab(0);dialog('AI 課堂總覽');if(!summary)fetchSummary()}
- function switchAiTab(t:0|1){
+ function switchAiTab(t:0|1|2){
   setError('');setAiTab(t)
   if(t===0&&!summary)fetchSummary()
   if(t===1&&!orgData)fetchOrganize()
+  if(t===2&&!notesData)fetchNotes()
  }
  function summaryText(s:AiSummary){
   return [`【${board?.title}｜AI 課堂總覽（已去識別 ${s.analyzed} 則）】`,'',
@@ -357,7 +378,7 @@ function App(){
  </main>
  {modal&&<div className="veil" onMouseDown={e=>{if(e.target===e.currentTarget&&modal!=='登入')dialog()}}><form className={'panel'+(modal==='AI 課堂總覽'?' ai-panel':'')} onPaste={modal==='新增貼文'?onPostPaste:undefined} onSubmit={e=>{
    e.preventDefault();const form=new FormData(e.currentTarget)
-   if(modal==='AI 課堂總覽')return void (aiTab===0?fetchSummary():fetchOrganize())
+   if(modal==='AI 課堂總覽')return void (aiTab===0?fetchSummary():aiTab===1?fetchOrganize():fetchNotes())
    if(modal==='編輯看板')return void manage(selected!,Object.fromEntries(form))
    if(modal==='管理欄位')return void saveCols(colsDraft)
    run(async()=>{
@@ -385,19 +406,27 @@ function App(){
  {modal==='登入'?<input required type="password" name="password" placeholder="教師密碼"/>:
  modal==='分享看板'?<><QRCodeSVG value={link} size={220} marginSize={3}/><input readOnly value={link} onFocus={e=>e.target.select()}/>{location.hostname==='127.0.0.1'&&<small>本機試用，請以另一個瀏覽器開啟。手機無法連到此網址。</small>}<a href={link} target="_blank" rel="noreferrer">開啟學生頁 ↗</a></>:
  modal==='AI 課堂總覽'?<div className="ai-body">
- <div className="tabs ai-tabs"><button type="button" aria-pressed={aiTab===0} onClick={()=>switchAiTab(0)}>課堂總覽</button><button type="button" aria-pressed={aiTab===1} onClick={()=>switchAiTab(1)}>主題分欄</button></div>
+ <div className="tabs ai-tabs"><button type="button" aria-pressed={aiTab===0} onClick={()=>switchAiTab(0)}>課堂總覽</button><button type="button" aria-pressed={aiTab===1} onClick={()=>switchAiTab(1)}>主題分欄</button><button type="button" aria-pressed={aiTab===2} onClick={()=>switchAiTab(2)}>課後紀錄</button></div>
  {aiTab===0?(aiBusy?<p className="ai-loading">正在分析去識別貼文…</p>:summary?<>
  <small className="media-hint">已去識別分析 {summary.analyzed} 則{summary.truncated?'（取最新 200 則）':''}，不含學生姓名與識別碼。</small>
  <div className="ai-sec"><h3>大家怎麼想</h3><div className="ai-themes">{summary.themes.map((t,i)=><div key={i} className="ai-theme"><b>{t.title} <span>約 {t.count} 則</span></b><p>{t.summary}</p></div>)}</div></div>
  {summary.misconceptions.length>0&&<div className="ai-sec"><h3>值得澄清的點</h3><ul>{summary.misconceptions.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}
  <div className="ai-sec"><h3>接下來可以問</h3><ol>{summary.questions.map((x,i)=><li key={i}>{x}</li>)}</ol></div>
- </>:<p className="ai-loading">點下方「重新整理」開始分析。</p>):(aiBusy?<p className="ai-loading">正在建議主題分類…</p>:orgData?<>
+ </>:<p className="ai-loading">點下方「重新整理」開始分析。</p>):aiTab===1?(aiBusy?<p className="ai-loading">正在建議主題分類…</p>:orgData?<>
  <small className="media-hint">預覽共 {orgData.total} 則{orgData.truncated?'（取最新 200 則）':''}。可先修改欄名，套用時會另存新分欄看板，原看板不受影響。</small>
  <div className="ai-themes">{orgData.groups.map((g,i)=><div key={i} className="ai-theme">
   <div className="org-head"><input value={g.title} maxLength={40} aria-label={'分類名稱 '+(i+1)} onChange={e=>setOrgData({...orgData,groups:orgData.groups.map((x,k)=>k===i?{...x,title:e.target.value}:x)})}/><span>{g.items.length} 則</span></div>
   <ul className="org-list">{g.items.slice(0,3).map(it=><li key={it.id}>{it.preview}</li>)}{g.items.length>3&&<li className="org-more">…等共 {g.items.length} 則</li>}</ul>
  </div>)}</div>
- </>:<p className="ai-loading">點下方「重新整理」產生分類預覽。</p>)}
+ </>:<p className="ai-loading">點下方「重新整理」產生分類預覽。</p>):(aiBusy?<p className="ai-loading">正在彙整課後紀錄…</p>:notesData?<>
+ <small className="media-hint">已去識別彙整 {notesData.analyzed} 則貼文{notesData.truncated?'（取最新 200 則）':''} · 投票 {notesData.pollsCount} · 留言 {notesData.commentsCount}</small>
+ <div className="ai-theme"><b>本堂一句話</b><p>{notesData.headline}</p></div>
+ <div className="ai-sec"><h3>課堂重點</h3><ul>{notesData.highlights.map((x,i)=><li key={i}>{x}</li>)}</ul></div>
+ {notesData.pollSummary.length>0&&<div className="ai-sec"><h3>投票結果</h3><ul>{notesData.pollSummary.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}
+ {notesData.commentHighlights.length>0&&<div className="ai-sec"><h3>精選留言</h3><ul>{notesData.commentHighlights.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}
+ <div className="ai-sec"><h3>下次銜接建議</h3><ol>{notesData.nextSteps.map((x,i)=><li key={i}>{x}</li>)}</ol></div>
+ <div className="ai-sec"><h3>可直接分享的短文</h3><p className="notes-share">{notesData.shareText}</p></div>
+ </>:<p className="ai-loading">點下方「重新整理」產生課後教學紀錄。</p>)}
  </div>:
  modal==='管理欄位'?<div className="col-editor">
  {colsDraft.map((c,i)=>{
@@ -436,9 +465,11 @@ function App(){
  {modal==='AI 課堂總覽'?<div className="panel-actions ai-actions">
   <button type="button" className="btn-cancel" disabled={orgApplying} onClick={()=>dialog()}>關閉</button>
   {aiTab===0&&<button type="button" className="btn-cancel" disabled={!summary||aiBusy} onClick={copySummary}>{copied?'已複製':'複製'}</button>}
-  <button type="submit" className="btn-cancel" disabled={aiBusy||orgApplying}>{aiBusy?'分析中…':'重新整理'}</button>
+  {aiTab===2&&<button type="button" className="btn-cancel" disabled={!notesData||aiBusy} onClick={()=>copyNotes('md')}>{notesCopied==='md'?'已複製':'複製 MD'}</button>}
+  <button type="submit" className="btn-cancel" disabled={aiBusy||orgApplying}>{aiBusy?'整理中…':'重新整理'}</button>
   {aiTab===0?<button type="button" className="primary" disabled={!summary||aiBusy} onClick={()=>{dialog();setAiSlide(true);document.documentElement.requestFullscreen?.().catch(()=>{})}}>投影給全班</button>
-  :<button type="button" className="primary" disabled={!orgData||aiBusy||orgApplying} onClick={applyOrganize}>{orgApplying?'建立中…':'另存為分欄看板'}</button>}
+  :aiTab===1?<button type="button" className="primary" disabled={!orgData||aiBusy||orgApplying} onClick={applyOrganize}>{orgApplying?'建立中…':'另存為分欄看板'}</button>
+  :<button type="button" className="primary" disabled={!notesData||aiBusy} onClick={()=>copyNotes('txt')}>{notesCopied==='txt'?'已複製分享短文':'複製分享短文'}</button>}
  </div>:modal!=='分享看板'&&<div className="panel-actions">{modal!=='登入'&&<button type="button" className="btn-cancel" disabled={busy} onClick={()=>dialog()}>取消</button>}<button className="primary" disabled={busy}>{busy?'處理中…':modal==='新增貼文'?'發布貼文':(modal==='編輯看板'||modal==='管理欄位')?'儲存':modal}</button></div>}
  </form></div>}
  {subTool==='draw'&&<DrawPad done={pickFile} cancel={()=>setSubTool('')}/>}
