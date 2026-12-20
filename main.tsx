@@ -10,8 +10,8 @@ import {preparePhoto} from './photos'
 type Column={id:string,title:string}
 type Board={id:string,title:string,info:string,state:string,total:number,layout?:'wall'|'columns',columns?:Column[]}
 type Post={id:string,name:string,text:string,image:boolean,thumbnail?:boolean,mine:boolean,likes:number,liked:boolean,comments:string[],col?:string}
-const colPresets=[['分組',['第 1 組','第 2 組','第 3 組','第 4 組']],['KWL',['已知','想問','學到']],['任務',['待討論','進行中','完成']]] as const
 const makeCol=(title=''):Column=>({id:crypto.randomUUID(),title})
+const defaultCols=()=>['欄位 1','欄位 2','欄位 3'].map(makeCol)
 const visitor=localStorage.wallVisitor ||= crypto.randomUUID()
 const [mode,key]=location.hash.slice(1).split('/')
 const teacher=mode!=='join'
@@ -51,7 +51,7 @@ function App(){
  const [selected,setSelected]=useState<Board>(),[pastel,tint]=useState(true)
  const [slide,show]=useState(''),[controls,wake]=useState(true)
  const [layoutDraft,setLayoutDraft]=useState<'wall'|'columns'>('wall')
- const [colsDraft,setColsDraft]=useState<Column[]>(()=>['第 1 組','第 2 組','第 3 組'].map(makeCol))
+ const [colsDraft,setColsDraft]=useState<Column[]>(defaultCols)
  const [targetCol,setTargetCol]=useState(''),[activeCol,setActiveCol]=useState('')
  const posts=board?.posts||[]
  const isColumns=board?.layout==='columns'&&!!board.columns?.length
@@ -69,7 +69,7 @@ function App(){
  const current=orderedPosts.findIndex(p=>p.id===slide)
  const open=board?.state==='open'
  function dialog(name=''){setError('');setModal(name)}
- function openCreate(){setSelected(undefined);setLayoutDraft('wall');setColsDraft(['第 1 組','第 2 組','第 3 組'].map(makeCol));dialog('建立看板')}
+ function openCreate(){setSelected(undefined);setLayoutDraft('wall');setColsDraft(defaultCols());dialog('建立看板')}
  function openPost(cid=''){setTargetCol(cid||currentColId);dialog('新增貼文')}
  function openManageCols(){setColsDraft(boardCols.map(c=>({...c})));dialog('管理欄位')}
  function closeMenu(el:HTMLElement){el.closest('details')?.removeAttribute('open')}
@@ -132,6 +132,11 @@ function App(){
  function renameCol(col:Column){
   const v=prompt('修改欄位名稱',col.title)?.trim()
   if(v&&v!==col.title)saveCols(boardCols.map(c=>c.id===col.id?{...c,title:v.slice(0,40)}:c))
+ }
+ function addCol(){
+  if(boardCols.length>=12)return alert('最多 12 個欄位。')
+  const v=prompt('新增欄位名稱','欄位 '+(boardCols.length+1))?.trim()
+  if(v)saveCols([...boardCols,makeCol(v.slice(0,40))])
  }
  function removeCol(col:Column){
   if(boardCols.length<=1)return alert('至少需保留一個欄位。')
@@ -240,6 +245,7 @@ function App(){
   </div>
   </div>
  })}
+ {teacher&&boardCols.length<12&&<button type="button" className="shelf-add" onClick={addCol}><Plus size={18}/>新增欄位</button>}
  </div>
  </>}
  </>}
@@ -278,7 +284,7 @@ function App(){
  <input name="name" maxLength={32} placeholder="姓名或組別（選填）"/><textarea name="text" placeholder="寫下你的想法" maxLength={1000}/><label><ImagePlus/> 照片 · 上傳前自動壓縮<input name="image" disabled={busy} type="file" accept="image/png,image/jpeg,image/webp"/></label></>:
  <><label>看板標題<input required name="title" defaultValue={selected?.title} maxLength={100}/></label><label>說明<textarea name="info" defaultValue={selected?.info} maxLength={300}/></label>
  {modal==='建立看板'&&<><div className="layout-pick"><span>版面</span><button type="button" aria-pressed={layoutDraft==='wall'} onClick={()=>setLayoutDraft('wall')}>自由牆面</button><button type="button" aria-pressed={layoutDraft==='columns'} onClick={()=>setLayoutDraft('columns')}>分欄看板</button></div>
- {layoutDraft==='columns'&&<div className="col-editor"><div className="presets">{colPresets.map(([label,list])=><button key={label} type="button" onClick={()=>setColsDraft(list.map(makeCol))}>{label}</button>)}</div>
+ {layoutDraft==='columns'&&<div className="col-editor">
  {colsDraft.map((c,i)=><div key={c.id} className="col-row"><input value={c.title} maxLength={40} placeholder={'欄位 '+(i+1)} onChange={e=>setColsDraft(colsDraft.map(x=>x.id===c.id?{...x,title:e.target.value}:x))}/>
  <button type="button" disabled={colsDraft.length<=1} aria-label="移除" onClick={()=>setColsDraft(colsDraft.filter(x=>x.id!==c.id))}>✕</button></div>)}
  {colsDraft.length<12&&<button type="button" className="col-add-btn" onClick={()=>setColsDraft([...colsDraft,makeCol('')])}>＋ 新增欄位</button>}</div>}</>}</>}

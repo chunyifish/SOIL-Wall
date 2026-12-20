@@ -173,7 +173,7 @@ export class Wall extends DurableObject {
       let columns=[]
       if(layout==='columns'){
         columns=cleanCols(data.columns)
-        if(!columns.length)columns=['第 1 組','第 2 組','第 3 組'].map(t=>({id:id(),title:t}))
+        if(!columns.length)columns=['欄位 1','欄位 2','欄位 3'].map(t=>({id:id(),title:t}))
       }
       this.query('INSERT INTO boards(id,title,info,state,layout,columns) VALUES(?,?,?,?,?,?)',key,title,cut(data.info,300),'open',layout,JSON.stringify(columns))
       return json(key)

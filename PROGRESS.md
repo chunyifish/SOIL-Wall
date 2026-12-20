@@ -1,5 +1,12 @@
 # SOIL Wall 進度
 
+## 2026-12-20　分欄看板微調與部署
+
+- 移除建立看板時的「分組／KWL／任務」預設範本按鈕，前／後端預設欄位名稱改為通用 `欄位 1`、`欄位 2`、`欄位 3`。
+- 教師桌面分欄列表最右側新增 **`＋ 新增欄位`** 按鈕（上限 12 欄，免進入 `管理欄位` 彈窗即可直接加欄）；微調 `.col` 高度避免外層頁面出現多餘垂直捲軸。
+- `npm.cmd run build`、`work/test-columns.mjs`、`work/test-media-cache.mjs` 與 Edge 雙視窗 `work/test-columns-ui.py` 全數通過。
+- 已部署至 `soil-wall` 正式站 **`4eb78dca-4754-4dc0-bd6b-caf5e8643b3c`**（100%），並確認 `soil` 維持 `2bd929ff-4e9a-4d71-ba2a-f136aceec2b9`（100%）未受影響。
+
 ## 2026-12-20　分欄看板正式上線與雲端實測
 
 - **正式部署**：`soil-wall` 由 `5d4e891b-436b-4706-9027-0c5a66d39b62` 更新至 **`a005323a-8128-48da-91d2-97b9e3d3296d`**（上傳 3 個靜態資源與 Worker 18.08 KiB／gzip 5.66 KiB）。部署前後唯讀確認 `soil`（Online Meeting）均維持 **`2bd929ff-4e9a-4d71-ba2a-f136aceec2b9`**（100%），未受影響。
