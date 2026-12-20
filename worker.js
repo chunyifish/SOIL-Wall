@@ -1,8 +1,68 @@
 import {DurableObject} from 'cloudflare:workers'
 
+const uuidRe=/^[a-f0-9-]{36}$/
+const mediaTtl=60,stateTtl=10
+const boardEpochs=new Map()
+const cacheUrl=path=>new Request('https://soil-wall.cache/'+path)
+const mediaPath=(bid,pid,kind)=>cacheUrl('media/'+bid+'/'+pid+'/'+kind)
+const statePath=bid=>cacheUrl('state/'+bid)
+const edgeCache=()=>typeof caches!=='undefined'?caches.default:null
+const bumpEpoch=bid=>boardEpochs.set(bid,(boardEpochs.get(bid)||0)+1)
+async function cacheMatch(key){try{return await edgeCache()?.match(key)}catch{return null}}
+async function cachePut(key,res){try{await edgeCache()?.put(key,res)}catch{}}
+async function cacheDelete(key){try{await edgeCache()?.delete(key)}catch{}}
+
+async function isBoardReadable(bid,env){
+  const epoch=boardEpochs.get(bid)||0
+  const hit=await cacheMatch(statePath(bid))
+  if(hit)return (await hit.text())==='1'
+  const readable=await env.WALL.getByName('soil-wall-v1').isReadable(bid)
+  if((boardEpochs.get(bid)||0)===epoch)
+    await cachePut(statePath(bid),new Response(readable?'1':'0',{headers:{'Cache-Control':'public, max-age='+stateTtl}}))
+  return readable
+}
+
+async function serveMedia(kind,bid,pid,env,ctx){
+  if(!uuidRe.test(bid)||!uuidRe.test(pid))return error('找不到看板',404)
+  if(!await isBoardReadable(bid,env))return error('看板已收起',404)
+  const key=mediaPath(bid,pid,kind)
+  const hit=await cacheMatch(key)
+  if(hit){
+    const headers=new Headers(hit.headers)
+    headers.set('Cache-Control','private, max-age='+mediaTtl)
+    headers.set('X-Media-Cache','HIT')
+    return new Response(hit.body,{headers})
+  }
+  const obj=await env.IMAGES.get(bid+'/'+pid+(kind==='thumb'?'.thumb':''))
+  if(!obj)return error('圖片不存在',404)
+  const bytes=await obj.arrayBuffer()
+  const contentType=obj.httpMetadata?.contentType||'application/octet-stream'
+  const baseHeaders={'Content-Type':contentType,'Content-Length':String(bytes.byteLength),'X-Content-Type-Options':'nosniff'}
+  const cachePromise=cachePut(key,new Response(bytes,{headers:{...baseHeaders,'Cache-Control':'public, max-age='+mediaTtl}}))
+  if(ctx?.waitUntil)ctx.waitUntil(cachePromise)
+  else await cachePromise
+  return new Response(bytes,{headers:{...baseHeaders,'Cache-Control':'private, max-age='+mediaTtl,'X-Media-Cache':'MISS'}})
+}
+
 export default {
-  fetch(req,env){
-    return env.WALL.getByName('soil-wall-v1').fetch(req)
+  async fetch(req,env,ctx){
+    const url=new URL(req.url)
+    const parts=url.pathname.split('/')
+    const [,api,action,bid,pid]=parts
+    if(req.method==='GET'&&api==='api'&&(action==='image'||action==='thumb')){
+      if(parts.length!==5||!bid||!pid)return error('找不到看板',404)
+      return serveMedia(action,bid,pid,env,ctx)
+    }
+    const res=await env.WALL.getByName('soil-wall-v1').fetch(req)
+    if(req.method==='POST'&&api==='api'&&res.ok&&bid&&uuidRe.test(bid)){
+      if(action==='manage'){
+        bumpEpoch(bid)
+        await cacheDelete(statePath(bid))
+      }else if(action==='remove'&&pid&&uuidRe.test(pid)){
+        await Promise.all([cacheDelete(mediaPath(bid,pid,'image')),cacheDelete(mediaPath(bid,pid,'thumb'))])
+      }
+    }
+    return res
   }
 }
 const json=(value,status=200,headers={})=>Response.json(value,{status,headers:{'Cache-Control':'no-store',...headers}})
@@ -22,6 +82,10 @@ export class Wall extends DurableObject {
     this.query('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY,expires INTEGER)')
     this.failures=new Map()
     this.batches=new Map()
+  }
+  isReadable(bid){
+    const board=this.query('SELECT state FROM boards WHERE id=?',bid||'')[0]
+    return !!board&&!['archived','trash'].includes(board.state)
   }
   notify(board,post){
     if(post)this.query('INSERT OR REPLACE INTO changes(board,post) VALUES(?,?)',board,post)
