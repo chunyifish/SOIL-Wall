@@ -188,7 +188,7 @@ function App(){
   </article>
  }
  return <>
- <nav><b><Sprout/> SOIL Wall</b>{teacher&&key&&<a href="/">← 我的看板</a>}
+ <nav><b>{teacher&&key?<a href="/" title="回到我的看板"><Sprout/> SOIL Wall</a>:<><Sprout/> SOIL Wall</>}</b>
  {board&&<small>{live?'● 已連線':'連線中…'}</small>}
  {board&&teacher&&<><button onClick={()=>dialog('分享看板')}><QrCode/> 分享</button>
  {isColumns&&<button onClick={openManageCols}>管理欄位</button>}

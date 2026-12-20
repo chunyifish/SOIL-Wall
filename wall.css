@@ -13,6 +13,8 @@ a{text-decoration:none;color:#225e40}
 nav,header,footer,b{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 nav{padding:15px 4vw;border-bottom:1px solid #dee6de;background:white}
 b{font-size:21px;margin-right:auto}b svg{color:#286747}
+b a{color:inherit;display:flex;align-items:center;gap:10px}
+b a:hover{opacity:.75}
 nav input{max-width:240px}
 main{width:min(92%,1320px);margin:36px auto}
 header{justify-content:space-between;margin-bottom:20px}

@@ -1,5 +1,10 @@
 # SOIL Wall 進度
 
+## 2026-12-20　精簡頂部導覽列
+
+- 教師在看板內點選左上角 **`SOIL Wall`** 圖示／文字即可回到「我的看板」，並移除右側重複的「← 我的看板」連結；學生端與首頁維持不可點擊標題。
+- `npm.cmd run build` 通過；已部署至 `soil-wall` **`eea52525-05b0-4167-93a1-6966f6b7449d`**。
+
 ## 2026-12-20　修正彈窗與投影遮罩層級（`z-index`）
 
 - 修正 [wall.css](wall.css) `.veil, #slide` 缺少 `z-index` 導致 `.col-head`／`.shelf-tabs`／`.menu-pop` 蓋過「新增貼文」彈窗與投影畫面的問題，加上 `z-index: 100`。
