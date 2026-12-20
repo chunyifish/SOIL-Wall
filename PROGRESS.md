@@ -1,5 +1,10 @@
 # SOIL Wall 進度
 
+## 2026-12-20　修正彈窗與投影遮罩層級（`z-index`）
+
+- 修正 [wall.css](wall.css) `.veil, #slide` 缺少 `z-index` 導致 `.col-head`／`.shelf-tabs`／`.menu-pop` 蓋過「新增貼文」彈窗與投影畫面的問題，加上 `z-index: 100`。
+- `npm.cmd run build` 與本機 Edge `work/test-zindex.py`（確認 `elementFromPoint` 命中 `<select>` 並檢視 `work/modal-zfix.png`）通過；已部署至 `soil-wall` **`49d26262-99c0-4881-9f3e-0c5282d9355e`**。
+
 ## 2026-12-20　分欄看板微調與部署
 
 - 移除建立看板時的「分組／KWL／任務」預設範本按鈕，前／後端預設欄位名稱改為通用 `欄位 1`、`欄位 2`、`欄位 3`。
