@@ -1,5 +1,16 @@
 # SOIL Wall 進度
 
+## 2026-12-20　新增貼文支援拍照、Ctrl+V 貼圖與手繪圖（已部署）
+
+- 新增 [media.tsx](media.tsx)（`DrawPad`、`CameraPad`，零額外套件、沿用既有 `preparePhoto` 壓縮與 `worker.js` 上傳，後端零修改），並整合至 [main.tsx](main.tsx) 與 [wall.css](wall.css)：
+  - **工具列**：`新增貼文` 改為極簡三按鈕 `[照片]` `[拍照]` `[手繪]`＋統一圖片預覽與「✕ 移除圖片」。保留隱藏 `<input name="image">` 相容既有測試。
+  - **拍照**：手機／觸控裝置（`pointer: coarse`）呼叫原生相機 `capture="environment"`；電腦開啟 `CameraPad` 即時預覽拍照（無鏡頭或拒權時顯示友善提示）。
+  - **Ctrl+V / Cmd+V 貼圖**：監聽貼文表單 `onPaste`，含圖片時直接轉附件預覽，純文字照常貼上不干擾。
+  - **手繪圖**：`640×480` 白底 Pointer Events 畫板（支援滑鼠／觸控／觸控筆），含 4 色筆、細／粗切換、橡皮擦、復原（15 步）、清除。
+- **本機驗證（未連正式站）**：`npm.cmd run build` 通過；Edge 雙視窗 `work/test-media-inputs.py`（隔離本機 Wrangler）通過貼上 PNG 投稿、手繪圖換色／復原／投稿、`CameraPad` 開關、手機 390×844 無溢位與 `capture="environment"` 檢查；已檢視 `work/post-tools-desktop.png`、`work/drawpad-desktop.png`、`work/post-tools-mobile.png`。
+- **正式部署**：已部署至 `soil-wall` **`15b448ee-b11c-4896-a343-8ecc5a382e5b`**（100%），並確認 `soil` 維持 `2bd929ff-4e9a-4d71-ba2a-f136aceec2b9`（100%）未受影響。
+- **尚未進行**：實體手機相機／手繪觸控驗收與校園 Wi-Fi 上傳測試。
+
 ## 2026-12-20　精簡頂部導覽列
 
 - 教師在看板內點選左上角 **`SOIL Wall`** 圖示／文字即可回到「我的看板」，並移除右側重複的「← 我的看板」連結；學生端與首頁維持不可點擊標題。

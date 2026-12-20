@@ -2,10 +2,11 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {QRCodeSVG} from 'qrcode.react'
-import {Sprout,BookOpen,Leaf,Cloud,Sun,Mountain,Feather,Heart,ImagePlus,Plus,Maximize,QrCode} from 'lucide-react'
+import {Sprout,BookOpen,Leaf,Cloud,Sun,Mountain,Feather,Heart,ImagePlus,Plus,Maximize,QrCode,Camera,PenTool} from 'lucide-react'
 import './wall.css'
 import {boardSync} from './sync'
 import {preparePhoto} from './photos'
+import {DrawPad,CameraPad} from './media'
 
 type Column={id:string,title:string}
 type Board={id:string,title:string,info:string,state:string,total:number,layout?:'wall'|'columns',columns?:Column[]}
@@ -53,7 +54,16 @@ function App(){
  const [layoutDraft,setLayoutDraft]=useState<'wall'|'columns'>('wall')
  const [colsDraft,setColsDraft]=useState<Column[]>(defaultCols)
  const [targetCol,setTargetCol]=useState(''),[activeCol,setActiveCol]=useState('')
+ const [attach,setAttach]=useState<File|null>(null),[attachUrl,setAttachUrl]=useState('')
+ const [subTool,setSubTool]=useState<''|'draw'|'camera'>('')
+ const fileRef=useRef<HTMLInputElement>(null),camRef=useRef<HTMLInputElement>(null)
  const posts=board?.posts||[]
+ useEffect(()=>{
+  if(!attach){setAttachUrl('');return}
+  const u=URL.createObjectURL(attach)
+  setAttachUrl(u)
+  return ()=>URL.revokeObjectURL(u)
+ },[attach])
  const isColumns=board?.layout==='columns'&&!!board.columns?.length
  const boardCols=isColumns?board!.columns!:[]
  const colOf=(p:Post)=>boardCols.some(c=>c.id===p.col)?p.col!:boardCols[0]?.id||''
@@ -68,9 +78,25 @@ function App(){
  }
  const current=orderedPosts.findIndex(p=>p.id===slide)
  const open=board?.state==='open'
- function dialog(name=''){setError('');setModal(name)}
+ function dialog(name=''){setError('');setSubTool('');if(name!=='新增貼文')setAttach(null);setModal(name)}
  function openCreate(){setSelected(undefined);setLayoutDraft('wall');setColsDraft(defaultCols());dialog('建立看板')}
- function openPost(cid=''){setTargetCol(cid||currentColId);dialog('新增貼文')}
+ function openPost(cid=''){setTargetCol(cid||currentColId);setAttach(null);dialog('新增貼文')}
+ function pickFile(file?:File|null){
+  if(!file)return
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setError('無法讀取圖片，請改用 JPG、PNG 或 WebP。');return}
+  setError('');setAttach(file);setSubTool('')
+ }
+ function onPostPaste(e:React.ClipboardEvent<HTMLFormElement>){
+  const items=[...(e.clipboardData?.items||[])]
+  const img=items.find(it=>it.type.startsWith('image/'))
+  if(!img)return
+  const f=img.getAsFile()
+  if(f){e.preventDefault();pickFile(f)}
+ }
+ function openCamera(){
+  if(window.matchMedia('(pointer: coarse)').matches)camRef.current?.click()
+  else setSubTool('camera')
+ }
  function openManageCols(){setColsDraft(boardCols.map(c=>({...c})));dialog('管理欄位')}
  function closeMenu(el:HTMLElement){el.closest('details')?.removeAttribute('open')}
  async function run(fn:()=>Promise<void>){
@@ -250,7 +276,7 @@ function App(){
  </>}
  </>}
  </main>
- {modal&&<div className="veil"><form className="panel" onSubmit={e=>{
+ {modal&&<div className="veil"><form className="panel" onPaste={modal==='新增貼文'?onPostPaste:undefined} onSubmit={e=>{
    e.preventDefault();const form=new FormData(e.currentTarget)
    if(modal==='編輯看板')return void manage(selected!,Object.fromEntries(form))
    if(modal==='管理欄位')return void saveCols(colsDraft)
@@ -261,6 +287,8 @@ function App(){
      location.hash='teach/'+await api('boards',payload)
     }
     if(modal==='新增貼文'){
+      if(attach)form.set('image',attach)
+      else form.delete('image')
       await preparePhoto(form)
       await api('post/'+key,form);dialog();await refresh()
     }
@@ -281,7 +309,15 @@ function App(){
  <small>最多 12 欄。移除含貼文的欄位時，貼文會移至第 1 欄。</small></div>:
  modal==='新增貼文'?<><strong>{board?.title}</strong>
  {isColumns&&<label>所屬欄位<select name="col" defaultValue={boardCols.some(c=>c.id===targetCol)?targetCol:boardCols[0]?.id}>{boardCols.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}
- <input name="name" maxLength={32} placeholder="姓名或組別（選填）"/><textarea name="text" placeholder="寫下你的想法" maxLength={1000}/><label><ImagePlus/> 照片 · 上傳前自動壓縮<input name="image" disabled={busy} type="file" accept="image/png,image/jpeg,image/webp"/></label></>:
+ <input name="name" maxLength={32} placeholder="姓名或組別（選填）"/><textarea name="text" placeholder="寫下你的想法" maxLength={1000}/>
+ <div className="media-bar">
+  <button type="button" disabled={busy} onClick={()=>fileRef.current?.click()}><ImagePlus/>照片</button>
+  <button type="button" disabled={busy} onClick={openCamera}><Camera/>拍照</button>
+  <button type="button" disabled={busy} onClick={()=>setSubTool('draw')}><PenTool/>手繪</button>
+  <input ref={fileRef} name="image" hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{pickFile(e.target.files?.[0]);e.target.value=''}}/>
+  <input ref={camRef} hidden type="file" accept="image/*" capture="environment" onChange={e=>{pickFile(e.target.files?.[0]);e.target.value=''}}/>
+ </div>
+ {attachUrl?<div className="attach-preview"><img alt="待發布圖片預覽" src={attachUrl}/><button type="button" disabled={busy} onClick={()=>setAttach(null)}>✕ 移除圖片</button></div>:<small className="media-hint">支援 Ctrl+V 直接貼上截圖 · 上傳前自動壓縮</small>}</>:
  <><label>看板標題<input required name="title" defaultValue={selected?.title} maxLength={100}/></label><label>說明<textarea name="info" defaultValue={selected?.info} maxLength={300}/></label>
  {modal==='建立看板'&&<><div className="layout-pick"><span>版面</span><button type="button" aria-pressed={layoutDraft==='wall'} onClick={()=>setLayoutDraft('wall')}>自由牆面</button><button type="button" aria-pressed={layoutDraft==='columns'} onClick={()=>setLayoutDraft('columns')}>分欄看板</button></div>
  {layoutDraft==='columns'&&<div className="col-editor">
@@ -291,6 +327,8 @@ function App(){
  {error&&<p role="alert">{error}</p>}
  {modal!=='分享看板'&&<button className="primary" disabled={busy}>{busy?'處理中…':modal==='新增貼文'?'發布貼文':(modal==='編輯看板'||modal==='管理欄位')?'儲存':modal}</button>}
  </form></div>}
+ {subTool==='draw'&&<DrawPad done={pickFile} cancel={()=>setSubTool('')}/>}
+ {subTool==='camera'&&<CameraPad done={pickFile} cancel={()=>setSubTool('')}/>}
  {photo&&<PhotoViewer post={photo} close={()=>setPhotoId('')}/>}
  {current>=0&&<div id="slide" onClick={()=>wake(true)}><h2>{board?.title}</h2><div>{orderedPosts[current].text}{orderedPosts[current].image&&<img alt="投影圖片" src={image(orderedPosts[current])}/>}</div>
  <p>{isColumns?colTitle(colOf(orderedPosts[current]))+' · ':''}{orderedPosts[current].name}　{current+1} / {orderedPosts.length}</p><footer hidden={!controls}><button onClick={()=>turn(-1)}>←</button><button onClick={()=>turn(1)}>→</button><button onClick={leave}>退出展示</button></footer></div>}
