@@ -1,0 +1,41 @@
+[
+  {
+    "n": 200,
+    "joinMs": 2343,
+    "joined": 200,
+    "closed": 0,
+    "postsMs": {
+      "count": 200,
+      "p50": 306,
+      "p95": 648,
+      "max": 650
+    },
+    "teacherMs": 3527,
+    "teacherSeen": 200,
+    "studentFullMs": {
+      "count": 200,
+      "p50": 3526,
+      "p95": 3671,
+      "max": 3673
+    },
+    "finalFull": 201,
+    "stored": 200,
+    "exact": true,
+    "events": 40200,
+    "target": 40200,
+    "readsMs": {
+      "count": 1695,
+      "p50": 253,
+      "p95": 429,
+      "max": 841
+    },
+    "pending": 0,
+    "peakQueue": 201,
+    "bytes": 9536570,
+    "elapsed": 3782,
+    "peakClientRSS": 227528704,
+    "minAvailableMemory": 905150464,
+    "errors": {},
+    "ok": true
+  }
+]

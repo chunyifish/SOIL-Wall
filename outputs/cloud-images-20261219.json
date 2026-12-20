@@ -1,0 +1,163 @@
+{
+  "origin": "https://soil-wall.ntputec.workers.dev",
+  "versions": {
+    "soil": "585ff3ef-0796-4860-a29a-0e7375566470",
+    "soil-wall": "a6899e69-449d-4f60-a636-f9881e7be602"
+  },
+  "format": "640x480 JPEG",
+  "joinBatch": 15,
+  "teacherDownloadConnections": 6,
+  "studentImageDownloads": false,
+  "results": [
+    {
+      "start": "2026-12-19T11:11:59.241Z",
+      "end": "2026-12-19T11:12:18.111Z",
+      "requests": 631,
+      "trash": true,
+      "removed": 50,
+      "checked": 50,
+      "n": 50,
+      "peakUploads": 50,
+      "launchMs": 45,
+      "verified": 50,
+      "teacherImagesMs": 6070,
+      "uploadBytes": 7148798,
+      "joinMs": 4229,
+      "joined": 50,
+      "closed": 0,
+      "postsMs": {
+        "count": 50,
+        "p50": 2670,
+        "p95": 3806,
+        "max": 4038
+      },
+      "teacherMs": 4211,
+      "teacherSeen": 50,
+      "studentFullMs": {
+        "count": 50,
+        "p50": 4216,
+        "p95": 4221,
+        "max": 4286
+      },
+      "finalFull": 51,
+      "stored": 50,
+      "exact": true,
+      "events": 2550,
+      "target": 2550,
+      "readsMs": {
+        "count": 269,
+        "p50": 204,
+        "p95": 446,
+        "max": 450
+      },
+      "pending": 0,
+      "peakQueue": 51,
+      "bytes": 629700,
+      "elapsed": 4675,
+      "peakClientRSS": 151785472,
+      "minAvailableMemory": 951169024,
+      "errors": {},
+      "ok": true
+    },
+    {
+      "start": "2026-12-19T11:12:27.759Z",
+      "end": "2026-12-19T11:13:01.693Z",
+      "requests": 1449,
+      "trash": true,
+      "removed": 100,
+      "checked": 100,
+      "n": 100,
+      "peakUploads": 100,
+      "launchMs": 87,
+      "verified": 100,
+      "teacherImagesMs": 11858,
+      "uploadBytes": 14296786,
+      "joinMs": 6902,
+      "joined": 100,
+      "closed": 0,
+      "postsMs": {
+        "count": 100,
+        "p50": 3679,
+        "p95": 4476,
+        "max": 5305
+      },
+      "teacherMs": 5471,
+      "teacherSeen": 100,
+      "studentFullMs": {
+        "count": 100,
+        "p50": 5468,
+        "p95": 5597,
+        "max": 5739
+      },
+      "finalFull": 101,
+      "stored": 100,
+      "exact": true,
+      "events": 10100,
+      "target": 10100,
+      "readsMs": {
+        "count": 737,
+        "p50": 198,
+        "p95": 602,
+        "max": 677
+      },
+      "pending": 0,
+      "peakQueue": 101,
+      "bytes": 2442947,
+      "elapsed": 5814,
+      "peakClientRSS": 207699968,
+      "minAvailableMemory": 861573120,
+      "errors": {},
+      "ok": true
+    },
+    {
+      "start": "2026-12-19T11:13:12.328Z",
+      "end": "2026-12-19T11:14:08.628Z",
+      "requests": 2326,
+      "trash": true,
+      "removed": 200,
+      "checked": 200,
+      "n": 200,
+      "peakUploads": 200,
+      "launchMs": 143,
+      "verified": 200,
+      "teacherImagesMs": 13941,
+      "uploadBytes": 28592656,
+      "joinMs": 14146,
+      "joined": 200,
+      "closed": 0,
+      "postsMs": {
+        "count": 200,
+        "p50": 4947,
+        "p95": 5998,
+        "max": 6896
+      },
+      "teacherMs": 7115,
+      "teacherSeen": 200,
+      "studentFullMs": {
+        "count": 200,
+        "p50": 7375,
+        "p95": 7614,
+        "max": 7717
+      },
+      "finalFull": 201,
+      "stored": 200,
+      "exact": true,
+      "events": 40200,
+      "target": 40200,
+      "readsMs": {
+        "count": 914,
+        "p50": 868,
+        "p95": 2208,
+        "max": 3540
+      },
+      "pending": 0,
+      "peakQueue": 201,
+      "bytes": 9433622,
+      "elapsed": 7717,
+      "peakClientRSS": 310517760,
+      "minAvailableMemory": 795734016,
+      "errors": {},
+      "ok": true
+    }
+  ]
+}

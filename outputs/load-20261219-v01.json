@@ -1,0 +1,119 @@
+[
+  {
+    "n": 50,
+    "joinMs": 145,
+    "joined": 50,
+    "closed": 0,
+    "postsMs": {
+      "count": 50,
+      "p50": 203,
+      "p95": 204,
+      "max": 204
+    },
+    "teacherMs": 214,
+    "teacherSeen": 50,
+    "studentFullMs": {
+      "count": 50,
+      "p50": 324,
+      "p95": 334,
+      "max": 334
+    },
+    "finalFull": 51,
+    "stored": 50,
+    "exact": true,
+    "events": 2550,
+    "target": 2550,
+    "readsMs": {
+      "count": 2600,
+      "p50": 1335,
+      "p95": 2408,
+      "max": 2460
+    },
+    "pending": 0,
+    "peakQueue": 2599,
+    "bytes": 28028873,
+    "elapsed": 2653,
+    "peakClientRSS": 254734336,
+    "minAvailableMemory": 1072607232,
+    "errors": {},
+    "ok": true
+  },
+  {
+    "n": 100,
+    "joinMs": 309,
+    "joined": 100,
+    "closed": 0,
+    "postsMs": {
+      "count": 100,
+      "p50": 465,
+      "p95": 466,
+      "max": 466
+    },
+    "teacherMs": 479,
+    "teacherSeen": 100,
+    "studentFullMs": {
+      "count": 100,
+      "p50": 610,
+      "p95": 616,
+      "max": 616
+    },
+    "finalFull": 101,
+    "stored": 100,
+    "exact": true,
+    "events": 10100,
+    "target": 10100,
+    "readsMs": {
+      "count": 10200,
+      "p50": 6000,
+      "p95": 10834,
+      "max": 11334
+    },
+    "pending": 0,
+    "peakQueue": 10200,
+    "bytes": 221166700,
+    "elapsed": 11795,
+    "peakClientRSS": 365322240,
+    "minAvailableMemory": 813441024,
+    "errors": {},
+    "ok": true
+  },
+  {
+    "n": 200,
+    "joinMs": 591,
+    "joined": 200,
+    "closed": 0,
+    "postsMs": {
+      "count": 200,
+      "p50": 984,
+      "p95": 4040,
+      "max": 4041
+    },
+    "teacherMs": 4046,
+    "teacherSeen": 200,
+    "studentFullMs": {
+      "count": 200,
+      "p50": 4250,
+      "p95": 4476,
+      "max": 4480
+    },
+    "finalFull": 201,
+    "stored": 200,
+    "exact": true,
+    "events": 40200,
+    "target": 40200,
+    "readsMs": {
+      "count": 40400,
+      "p50": 32478,
+      "p95": 57969,
+      "max": 60775
+    },
+    "pending": 0,
+    "peakQueue": 40399,
+    "bytes": 1756713400,
+    "elapsed": 64821,
+    "peakClientRSS": 460476416,
+    "minAvailableMemory": 626294784,
+    "errors": {},
+    "ok": true
+  }
+]

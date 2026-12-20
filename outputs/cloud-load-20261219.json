@@ -1,0 +1,138 @@
+{
+  "origin": "https://soil-wall.ntputec.workers.dev",
+  "version": "a6899e69-449d-4f60-a636-f9881e7be602",
+  "joinBatch": 15,
+  "httpConnections": 40,
+  "trashVerified": true,
+  "results": [
+    {
+      "start": "2026-12-19T11:02:49.555Z",
+      "end": "2026-12-19T11:02:56.463Z",
+      "requests": 310,
+      "trash": true,
+      "n": 50,
+      "joinMs": 4003,
+      "joined": 50,
+      "closed": 0,
+      "postsMs": {
+        "count": 50,
+        "p50": 291,
+        "p95": 390,
+        "max": 391
+      },
+      "teacherMs": 604,
+      "teacherSeen": 50,
+      "studentFullMs": {
+        "count": 50,
+        "p50": 1072,
+        "p95": 1093,
+        "max": 1100
+      },
+      "finalFull": 51,
+      "stored": 50,
+      "exact": true,
+      "events": 2550,
+      "target": 2550,
+      "readsMs": {
+        "count": 102,
+        "p50": 242,
+        "p95": 634,
+        "max": 649
+      },
+      "pending": 0,
+      "peakQueue": 51,
+      "bytes": 601342,
+      "elapsed": 1583,
+      "peakClientRSS": 112701440,
+      "minAvailableMemory": 1163952128,
+      "errors": {},
+      "ok": true
+    },
+    {
+      "start": "2026-12-19T11:03:14.107Z",
+      "end": "2026-12-19T11:03:24.647Z",
+      "requests": 610,
+      "trash": true,
+      "n": 100,
+      "joinMs": 6915,
+      "joined": 100,
+      "closed": 0,
+      "postsMs": {
+        "count": 100,
+        "p50": 800,
+        "p95": 870,
+        "max": 875
+      },
+      "teacherMs": 1296,
+      "teacherSeen": 100,
+      "studentFullMs": {
+        "count": 100,
+        "p50": 1599,
+        "p95": 2115,
+        "max": 2121
+      },
+      "finalFull": 101,
+      "stored": 100,
+      "exact": true,
+      "events": 10100,
+      "target": 10100,
+      "readsMs": {
+        "count": 202,
+        "p50": 729,
+        "p95": 1671,
+        "max": 1708
+      },
+      "pending": 0,
+      "peakQueue": 101,
+      "bytes": 2359058,
+      "elapsed": 2454,
+      "peakClientRSS": 139055104,
+      "minAvailableMemory": 1021444096,
+      "errors": {},
+      "ok": true
+    },
+    {
+      "start": "2026-12-19T11:03:37.809Z",
+      "end": "2026-12-19T11:03:57.980Z",
+      "requests": 1284,
+      "trash": true,
+      "n": 200,
+      "joinMs": 13930,
+      "joined": 200,
+      "closed": 0,
+      "postsMs": {
+        "count": 200,
+        "p50": 774,
+        "p95": 2871,
+        "max": 3002
+      },
+      "teacherMs": 4310,
+      "teacherSeen": 200,
+      "studentFullMs": {
+        "count": 200,
+        "p50": 3580,
+        "p95": 4674,
+        "max": 5028
+      },
+      "finalFull": 201,
+      "stored": 200,
+      "exact": true,
+      "events": 40200,
+      "target": 40200,
+      "readsMs": {
+        "count": 476,
+        "p50": 1409,
+        "p95": 3437,
+        "max": 4245
+      },
+      "pending": 0,
+      "peakQueue": 201,
+      "bytes": 9398806,
+      "elapsed": 5032,
+      "peakClientRSS": 204107776,
+      "minAvailableMemory": 993001472,
+      "errors": {},
+      "ok": true
+    }
+  ]
+}

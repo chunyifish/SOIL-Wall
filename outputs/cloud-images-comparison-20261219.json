@@ -1,0 +1,292 @@
+{
+  "origin": "https://soil-wall.ntputec.workers.dev",
+  "versions": {
+    "soil": "585ff3ef-0796-4860-a29a-0e7375566470",
+    "soil-wall": "afb6585f-33f6-41ed-8bd8-6640bed240a2"
+  },
+  "checkedAt": "2026-12-19T11:47:58.978Z",
+  "baseline": "cloud-images-20261219.json",
+  "fields": [
+    "uploadP95Ms",
+    "teacherMetadataMs",
+    "lastStudentMetadataMs",
+    "teacherAllFullImagesMs",
+    "syncReads",
+    "uploadedImageBytes",
+    "onePassBoardImageBytes"
+  ],
+  "excludedRun": "First 50 reached client request cap. Removed 50 posts and confirmed 100 image URLs returned 404. Not included in results.",
+  "method": "Same JPEG fixtures. Browser prep timed separately. 6 teacher connections for full images during submissions, thumbnails fetched separately after. No student image downloads.",
+  "rows": [
+    {
+      "n": 50,
+      "old": [
+        3806,
+        4211,
+        4286,
+        6070,
+        269,
+        7148798,
+        7148798
+      ],
+      "new": [
+        7306,
+        7596,
+        7675,
+        8197,
+        714,
+        10040548,
+        2891750
+      ],
+      "percentChange": [
+        91.96,
+        80.38,
+        79.07,
+        35.04,
+        165.43,
+        40.45,
+        -59.55
+      ],
+      "result": {
+        "start": "2026-12-19T11:44:32.438Z",
+        "end": "2026-12-19T11:44:56.763Z",
+        "requests": 1176,
+        "trash": true,
+        "removed": 50,
+        "checked": 50,
+        "thumbChecked": 50,
+        "n": 50,
+        "prepareMs": {
+          "count": 50,
+          "p50": 13,
+          "p95": 19.8,
+          "max": 215.7
+        },
+        "thumbVerified": 50,
+        "thumbBatchMs": 1733,
+        "thumbBytes": 2891750,
+        "peakUploads": 50,
+        "launchMs": 43,
+        "verified": 50,
+        "teacherImagesMs": 8197,
+        "uploadBytes": 7148798,
+        "joinMs": 3910,
+        "joined": 50,
+        "closed": 0,
+        "postsMs": {
+          "count": 50,
+          "p50": 4791,
+          "p95": 7306,
+          "max": 7370
+        },
+        "teacherMs": 7596,
+        "teacherSeen": 50,
+        "studentFullMs": {
+          "count": 50,
+          "p50": 7393,
+          "p95": 7675,
+          "max": 7675
+        },
+        "finalFull": 51,
+        "stored": 50,
+        "exact": true,
+        "events": 2550,
+        "target": 2550,
+        "readsMs": {
+          "count": 714,
+          "p50": 166,
+          "p95": 210,
+          "max": 231
+        },
+        "pending": 0,
+        "peakQueue": 51,
+        "bytes": 742435,
+        "elapsed": 7728,
+        "peakClientRSS": 159879168,
+        "minAvailableMemory": 870383616,
+        "errors": {},
+        "ok": true
+      }
+    },
+    {
+      "n": 100,
+      "old": [
+        4476,
+        5471,
+        5739,
+        11858,
+        737,
+        14296786,
+        14296786
+      ],
+      "new": [
+        8593,
+        10033,
+        10048,
+        12279,
+        1492,
+        20080272,
+        5783486
+      ],
+      "percentChange": [
+        91.98,
+        83.39,
+        75.08,
+        3.55,
+        102.44,
+        40.45,
+        -59.55
+      ],
+      "result": {
+        "start": "2026-12-19T11:45:06.872Z",
+        "end": "2026-12-19T11:45:49.582Z",
+        "requests": 2404,
+        "trash": true,
+        "removed": 100,
+        "checked": 100,
+        "thumbChecked": 100,
+        "n": 100,
+        "prepareMs": {
+          "count": 100,
+          "p50": 14.1,
+          "p95": 19.8,
+          "max": 215.7
+        },
+        "thumbVerified": 100,
+        "thumbBatchMs": 3219,
+        "thumbBytes": 5783486,
+        "peakUploads": 100,
+        "launchMs": 106,
+        "verified": 100,
+        "teacherImagesMs": 12279,
+        "uploadBytes": 14296786,
+        "joinMs": 7130,
+        "joined": 100,
+        "closed": 0,
+        "postsMs": {
+          "count": 100,
+          "p50": 6011,
+          "p95": 8593,
+          "max": 9612
+        },
+        "teacherMs": 10033,
+        "teacherSeen": 100,
+        "studentFullMs": {
+          "count": 100,
+          "p50": 10034,
+          "p95": 10046,
+          "max": 10048
+        },
+        "finalFull": 101,
+        "stored": 100,
+        "exact": true,
+        "events": 10100,
+        "target": 10100,
+        "readsMs": {
+          "count": 1492,
+          "p50": 186,
+          "p95": 457,
+          "max": 766
+        },
+        "pending": 0,
+        "peakQueue": 101,
+        "bytes": 2731723,
+        "elapsed": 10143,
+        "peakClientRSS": 218386432,
+        "minAvailableMemory": 232845312,
+        "errors": {},
+        "ok": true
+      }
+    },
+    {
+      "n": 200,
+      "old": [
+        5998,
+        7115,
+        7717,
+        13941,
+        914,
+        28592656,
+        28592656
+      ],
+      "new": [
+        9555,
+        10713,
+        10718,
+        16140,
+        2050,
+        40158788,
+        11566132
+      ],
+      "percentChange": [
+        59.3,
+        50.57,
+        38.89,
+        15.77,
+        124.29,
+        40.45,
+        -59.55
+      ],
+      "result": {
+        "start": "2026-12-19T11:46:27.261Z",
+        "end": "2026-12-19T11:47:39.860Z",
+        "requests": 3862,
+        "trash": true,
+        "removed": 200,
+        "checked": 200,
+        "thumbChecked": 200,
+        "n": 200,
+        "prepareMs": {
+          "count": 200,
+          "p50": 14.6,
+          "p95": 21.9,
+          "max": 215.7
+        },
+        "thumbVerified": 200,
+        "thumbBatchMs": 3229,
+        "thumbBytes": 11566132,
+        "peakUploads": 200,
+        "launchMs": 226,
+        "verified": 200,
+        "teacherImagesMs": 16140,
+        "uploadBytes": 28592656,
+        "joinMs": 13890,
+        "joined": 200,
+        "closed": 0,
+        "postsMs": {
+          "count": 200,
+          "p50": 7409,
+          "p95": 9555,
+          "max": 10308
+        },
+        "teacherMs": 10713,
+        "teacherSeen": 200,
+        "studentFullMs": {
+          "count": 200,
+          "p50": 10580,
+          "p95": 10612,
+          "max": 10718
+        },
+        "finalFull": 201,
+        "stored": 200,
+        "exact": true,
+        "events": 40200,
+        "target": 40200,
+        "readsMs": {
+          "count": 2050,
+          "p50": 305,
+          "p95": 2365,
+          "max": 2944
+        },
+        "pending": 0,
+        "peakQueue": 201,
+        "bytes": 10294212,
+        "elapsed": 10763,
+        "peakClientRSS": 361775104,
+        "minAvailableMemory": 640823296,
+        "errors": {},
+        "ok": true
+      }
+    }
+  ]
+}

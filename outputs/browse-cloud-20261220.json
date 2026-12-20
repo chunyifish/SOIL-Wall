@@ -1,0 +1,405 @@
+{
+  "localSource": "browse-20261219.json",
+  "interval": 750,
+  "summary": [
+    {
+      "n": 50,
+      "localP95": 526,
+      "cloudP95": 2999,
+      "deltaMs": 2473,
+      "localLatePct": 0,
+      "cloudLatePct": 14.44,
+      "late": 130,
+      "waitP95": 2172,
+      "waitMax": 2293,
+      "mb": 66.64105
+    },
+    {
+      "n": 100,
+      "localP95": 997,
+      "cloudP95": 3703,
+      "deltaMs": 2706,
+      "localLatePct": 2.06,
+      "cloudLatePct": 27,
+      "late": 486,
+      "waitP95": 2206,
+      "waitMax": 3047,
+      "mb": 133.2821
+    },
+    {
+      "n": 200,
+      "localP95": 1884,
+      "cloudP95": 7481,
+      "deltaMs": 5597,
+      "localLatePct": 6.22,
+      "cloudLatePct": 100,
+      "late": 3600,
+      "waitP95": 7277,
+      "waitMax": 9854,
+      "mb": 266.5642
+    }
+  ],
+  "interruptedSeed": {
+    "start": "2026-12-20T00:45:45.184Z",
+    "checks": [
+      {
+        "now": "2026-12-20T00:45:47.957Z",
+        "versions": {
+          "soil": "8f2e1a4e-aa98-4f5b-a2f5-2b0b780671fe",
+          "soil-wall": "de9ae1e1-c112-415a-b8d8-1356ee28d395"
+        },
+        "previous": [
+          {
+            "sum": {
+              "errors": 0,
+              "requests": 56591
+            }
+          }
+        ],
+        "daily": [],
+        "recent": []
+      },
+      {
+        "now": "2026-12-20T01:17:15.805Z",
+        "versions": {
+          "soil": "8f2e1a4e-aa98-4f5b-a2f5-2b0b780671fe",
+          "soil-wall": "de9ae1e1-c112-415a-b8d8-1356ee28d395"
+        },
+        "previous": [
+          {
+            "sum": {
+              "errors": 0,
+              "requests": 56651
+            }
+          }
+        ],
+        "daily": [
+          {
+            "sum": {
+              "errors": 0,
+              "requests": 60
+            }
+          }
+        ],
+        "recent": []
+      }
+    ],
+    "rounds": [],
+    "requests": 242,
+    "removed": 59,
+    "verified404": 118,
+    "trash": true,
+    "end": "2026-12-20T01:17:11.471Z"
+  },
+  "start": "2026-12-20T01:17:41.745Z",
+  "checks": [
+    {
+      "now": "2026-12-20T01:17:44.609Z",
+      "versions": {
+        "soil": "8f2e1a4e-aa98-4f5b-a2f5-2b0b780671fe",
+        "soil-wall": "de9ae1e1-c112-415a-b8d8-1356ee28d395"
+      },
+      "previous": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 56795
+          }
+        }
+      ],
+      "daily": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 60
+          }
+        }
+      ],
+      "recent": [
+        [
+          "soil-wall",
+          {
+            "errors": 0,
+            "requests": 144
+          }
+        ]
+      ]
+    },
+    {
+      "now": "2026-12-20T01:19:25.645Z",
+      "versions": {
+        "soil": "8f2e1a4e-aa98-4f5b-a2f5-2b0b780671fe",
+        "soil-wall": "de9ae1e1-c112-415a-b8d8-1356ee28d395"
+      },
+      "previous": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 56987
+          }
+        }
+      ],
+      "daily": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 396
+          }
+        }
+      ],
+      "recent": [
+        [
+          "soil-wall",
+          {
+            "errors": 0,
+            "requests": 336
+          }
+        ]
+      ]
+    },
+    {
+      "now": "2026-12-20T01:19:46.351Z",
+      "versions": {
+        "soil": "8f2e1a4e-aa98-4f5b-a2f5-2b0b780671fe",
+        "soil-wall": "de9ae1e1-c112-415a-b8d8-1356ee28d395"
+      },
+      "previous": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 57020
+          }
+        }
+      ],
+      "daily": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 396
+          }
+        }
+      ],
+      "recent": [
+        [
+          "soil-wall",
+          {
+            "errors": 0,
+            "requests": 369
+          }
+        ]
+      ]
+    },
+    {
+      "now": "2026-12-20T01:20:09.655Z",
+      "versions": {
+        "soil": "8f2e1a4e-aa98-4f5b-a2f5-2b0b780671fe",
+        "soil-wall": "de9ae1e1-c112-415a-b8d8-1356ee28d395"
+      },
+      "previous": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 57863
+          }
+        }
+      ],
+      "daily": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 396
+          }
+        }
+      ],
+      "recent": [
+        [
+          "soil-wall",
+          {
+            "errors": 0,
+            "requests": 1216
+          }
+        ]
+      ]
+    },
+    {
+      "now": "2026-12-20T01:21:20.161Z",
+      "versions": {
+        "soil": "8f2e1a4e-aa98-4f5b-a2f5-2b0b780671fe",
+        "soil-wall": "de9ae1e1-c112-415a-b8d8-1356ee28d395"
+      },
+      "previous": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 65177
+          }
+        }
+      ],
+      "daily": [
+        {
+          "sum": {
+            "errors": 0,
+            "requests": 396
+          }
+        }
+      ],
+      "recent": [
+        [
+          "soil-wall",
+          {
+            "errors": 0,
+            "requests": 8526
+          }
+        ]
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "start": "2026-12-20T01:19:26.101Z",
+      "n": 50,
+      "boardMs": {
+        "count": 50,
+        "p50": 1088,
+        "p95": 1828,
+        "max": 2077
+      },
+      "firstVisibleMs": {
+        "count": 50,
+        "p50": 2263,
+        "p95": 2999,
+        "max": 3199
+      },
+      "thumbMs": {
+        "count": 1100,
+        "p50": 705,
+        "p95": 1394,
+        "max": 1860
+      },
+      "visibleDownloadedMs": {
+        "count": 50,
+        "p50": 12556,
+        "p95": 12592,
+        "max": 12602
+      },
+      "endMs": {
+        "count": 50,
+        "p50": 14075,
+        "p95": 14082,
+        "max": 14150
+      },
+      "lateScrollMs": {
+        "count": 130,
+        "p50": 943,
+        "p95": 2172,
+        "max": 2293
+      },
+      "missing": 0,
+      "studentsMissing": 0,
+      "expected": 1100,
+      "attempts": 1100,
+      "bytes": 66641050,
+      "errors": {},
+      "ok": true
+    },
+    {
+      "start": "2026-12-20T01:19:46.909Z",
+      "n": 100,
+      "boardMs": {
+        "count": 100,
+        "p50": 815,
+        "p95": 1618,
+        "max": 2069
+      },
+      "firstVisibleMs": {
+        "count": 100,
+        "p50": 2222,
+        "p95": 3703,
+        "max": 3773
+      },
+      "thumbMs": {
+        "count": 2200,
+        "p50": 630,
+        "p95": 2043,
+        "max": 2346
+      },
+      "visibleDownloadedMs": {
+        "count": 100,
+        "p50": 12474,
+        "p95": 12608,
+        "max": 12632
+      },
+      "endMs": {
+        "count": 100,
+        "p50": 14092,
+        "p95": 14225,
+        "max": 14397
+      },
+      "lateScrollMs": {
+        "count": 486,
+        "p50": 474,
+        "p95": 2206,
+        "max": 3047
+      },
+      "missing": 0,
+      "studentsMissing": 0,
+      "expected": 2200,
+      "attempts": 2200,
+      "bytes": 133282100,
+      "errors": {},
+      "ok": true
+    },
+    {
+      "start": "2026-12-20T01:20:10.746Z",
+      "n": 200,
+      "boardMs": {
+        "count": 200,
+        "p50": 1080,
+        "p95": 1786,
+        "max": 1916
+      },
+      "firstVisibleMs": {
+        "count": 200,
+        "p50": 4210,
+        "p95": 7481,
+        "max": 7799
+      },
+      "thumbMs": {
+        "count": 4400,
+        "p50": 6921,
+        "p95": 9177,
+        "max": 11351
+      },
+      "visibleDownloadedMs": {
+        "count": 200,
+        "p50": 20845,
+        "p95": 21351,
+        "max": 23096
+      },
+      "endMs": {
+        "count": 200,
+        "p50": 22777,
+        "p95": 23224,
+        "max": 24171
+      },
+      "lateScrollMs": {
+        "count": 3600,
+        "p50": 5515,
+        "p95": 7277,
+        "max": 9854
+      },
+      "missing": 0,
+      "studentsMissing": 0,
+      "expected": 4400,
+      "attempts": 4400,
+      "bytes": 266564200,
+      "errors": {},
+      "ok": true
+    }
+  ],
+  "requests": 8857,
+  "removed": 200,
+  "verified404": 400,
+  "trash": true,
+  "end": "2026-12-20T01:21:17.472Z"
+}
