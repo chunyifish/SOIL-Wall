@@ -2,6 +2,10 @@
 
 SOIL Wall 是供教師與學生分享作品、整理觀點的協作學習牆。v0.1 同步優化版已部署至 [線上教師入口](https://soil-wall.ntputec.workers.dev/)。
 
+## 系統架構
+
+![SOIL Wall 協作學習牆系統架構](docs/architecture.png)
+
 ## 線上使用
 
 1. 在部署電腦以記事本開啟專案內的 `.env.cloud.json`，複製 `TEACHER_PASSWORD` 右側引號內的值登入。這是獨立密碼。請勿投影、分享或提交該檔案。
